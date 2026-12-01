@@ -4,6 +4,7 @@ using OpsDesk.Application.Abstractions;
 using OpsDesk.Application.Common;
 using OpsDesk.Application.Notifications;
 using OpsDesk.Application.Settings;
+using OpsDesk.Application.Sla;
 
 namespace OpsDesk.Api.Endpoints;
 
@@ -50,6 +51,18 @@ public static class NotificationEndpoints
         general.MapPut("/", UpdateGeneralSettings)
             .ValidatingBody<UpdateGeneralSettingsRequest>()
             .WithSummary("Grava nome da organização e política de autocadastro.");
+
+        var sla = routes
+            .MapGroup("/api/admin/settings/sla")
+            .RequireAuthorization(AuthorizationPolicies.Manager)
+            .WithTags("Configurações");
+
+        sla.MapGet("/", GetSlaPolicies)
+            .WithSummary("Prazos de resposta e resolução por prioridade, em horas úteis.");
+
+        sla.MapPut("/", UpdateSlaPolicies)
+            .ValidatingBody<UpdateSlaPoliciesRequest>()
+            .WithSummary("Grava os prazos. Vale para chamado aberto ou reclassificado dali em diante.");
 
         email.MapGet("/", GetEmailSettings)
             .WithSummary("Configuração do envio de e-mail. O client secret nunca é devolvido.");
@@ -104,6 +117,17 @@ public static class NotificationEndpoints
         ICurrentUser currentUser,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await settings.UpdateAsync(request, currentUser.Viewer.UserId, cancellationToken));
+
+    private static async Task<IResult> GetSlaPolicies(
+        SlaPolicyAdministrationService sla, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await sla.GetAsync(cancellationToken));
+
+    private static async Task<IResult> UpdateSlaPolicies(
+        UpdateSlaPoliciesRequest request,
+        SlaPolicyAdministrationService sla,
+        ICurrentUser currentUser,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await sla.UpdateAsync(request, currentUser.Viewer.UserId, cancellationToken));
 
     private static async Task<IResult> GetEmailSettings(
         EmailSettingsService settings, CancellationToken cancellationToken) =>

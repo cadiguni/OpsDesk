@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import {
+  closedOutStatuses,
   ticketPriorities,
   ticketPriorityLabels,
   ticketStatuses,
@@ -23,6 +24,12 @@ import { errorMessage } from '@/lib/api'
 import { formatDate, nextDay, startOfDayInSaoPaulo } from '@/lib/format'
 import { pageSizeOptions } from '@/lib/pagination'
 import { cn } from '@/lib/utils'
+
+/** Valor de `status` na URL para "Todos" escolhido de propósito. */
+const ALL_STATUSES = 'all'
+
+/** A fila de trabalho: tudo que ainda não terminou. */
+const openStatuses: TicketStatus[] = ticketStatuses.filter((value) => !closedOutStatuses.includes(value))
 
 const sortLabels: Record<TicketSort, string> = {
   CreatedAtDescending: 'Mais recentes',
@@ -48,10 +55,21 @@ export function TicketList() {
   const categories = useFilterCategories(isStaff)
   const staff = useStaff(isStaff)
 
-  const status = params.getAll('status') as TicketStatus[]
   const priority = params.getAll('priority') as TicketPriority[]
   const categoryId = params.get('categoryId') ?? undefined
   const search = params.get('search') ?? ''
+
+  // Para a equipe, a lista abre na fila de trabalho — os chamados em aberto —, e não no
+  // arquivo inteiro. O padrão vale só sem status na URL e sem busca: quem procura um
+  // código quer achá-lo, esteja ele como estiver. "Todos" vai na URL como `status=all`,
+  // para a escolha explícita não se confundir com a ausência de escolha.
+  const requestedStatus = params.getAll('status')
+  const usingDefaultStatus = isStaff && requestedStatus.length === 0 && !search
+  const status: TicketStatus[] = requestedStatus.includes(ALL_STATUSES)
+    ? []
+    : usingDefaultStatus
+      ? openStatuses
+      : (requestedStatus as TicketStatus[])
   const unassigned = params.get('unassigned') === 'true'
 
   // Guardado como `mine=true`, e não com o identificador na URL: a equipe enxerga a fila
@@ -132,13 +150,15 @@ export function TicketList() {
 
   /** Status é multisseleção: a fila de trabalho raramente é um status só. */
   function toggleStatus(value: TicketStatus) {
-    update({
-      status: status.includes(value) ? status.filter((item) => item !== value) : [...status, value],
-    })
+    const next = status.includes(value) ? status.filter((item) => item !== value) : [...status, value]
+
+    // Desmarcar o último é pedir todos; lista vazia na URL voltaria ao padrão.
+    update({ status: next.length > 0 ? next : [ALL_STATUSES] })
   }
 
   const activeFilters = [
-    ...status.map((value) => ({
+    // O padrão não é filtro que a pessoa pôs, e "Limpar tudo" voltaria a ele de qualquer forma.
+    ...(usingDefaultStatus ? [] : status).map((value) => ({
       key: `status-${value}`,
       label: ticketStatusLabels[value],
       clear: () => toggleStatus(value),
@@ -316,7 +336,7 @@ export function TicketList() {
         {/* Status vira faixa de alternadores em vez de select: são sete valores, a
             combinação é comum, e assim o estado do filtro fica visível sem abrir nada. */}
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por status">
-          <FilterChip active={status.length === 0} onClick={() => update({ status: [] })}>
+          <FilterChip active={status.length === 0} onClick={() => update({ status: [ALL_STATUSES] })}>
             Todos
           </FilterChip>
 

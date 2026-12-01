@@ -49,6 +49,7 @@ POST   /api/notifications/{id}/read   POST /api/notifications/read-all
 GET    /api/admin/settings/email   PUT /api/admin/settings/email   POST /api/admin/settings/email/test   (administrador)
 GET    /api/admin/settings/email/accounts   POST …/accounts   PUT …/accounts/{id}   (administrador; caixas monitoradas)
 GET    /api/admin/settings/general   PUT /api/admin/settings/general   (administrador)
+GET    /api/admin/settings/sla   PUT /api/admin/settings/sla   (administrador; prazo novo vale para chamado aberto ou reclassificado dali em diante)
 GET    /api/admin/holidays?year=   POST /api/admin/holidays   POST /api/admin/holidays/{id}/activation   DELETE /api/admin/holidays/{id}
 POST   /api/admin/import/tickets?format=&dryRun=   (administrador; multipart, dryRun padrão true)
 POST   /api/admin/import/spiceworks?dryRun=   (administrador; concilia data e fechamento dos chamados de e-mail com a exportação do Spiceworks)

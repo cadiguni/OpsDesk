@@ -12,6 +12,7 @@ import { Dashboard } from '@/routes/dashboard'
 import { EmailSettingsPage } from '@/routes/email-settings'
 import { ForgotPassword } from '@/routes/forgot-password'
 import { GeneralSettingsPage } from '@/routes/general-settings'
+import { SlaSettingsPage } from '@/routes/sla-settings'
 import { HolidayAdmin } from '@/routes/holiday-admin'
 import { InboundEmails } from '@/routes/inbound-emails'
 import { Login } from '@/routes/login'
@@ -60,6 +61,7 @@ export function App() {
                 <Route path="/emails" element={<InboundEmails />} />
                 <Route path="/configuracoes" element={<Navigate to="/configuracoes/geral" replace />} />
                 <Route path="/configuracoes/geral" element={<GeneralSettingsPage />} />
+                <Route path="/configuracoes/sla" element={<SlaSettingsPage />} />
                 <Route path="/configuracoes/email" element={<EmailSettingsPage />} />
                 <Route path="/notificacoes" element={<Notifications />} />
                 {/* Sem link em menu nenhum, de propósito: ver routes/arquibancada.tsx. */}

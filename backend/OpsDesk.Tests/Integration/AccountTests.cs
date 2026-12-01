@@ -337,6 +337,7 @@ public partial class AccountTests(PostgresFixture fixture) : TicketTestBase(fixt
 
     [Theory]
     [InlineData("/api/admin/settings/general")]
+    [InlineData("/api/admin/settings/sla")]
     [InlineData("/api/admin/holidays")]
     [InlineData("/api/inbound")]
     [InlineData("/api/admin/settings/email/accounts")]

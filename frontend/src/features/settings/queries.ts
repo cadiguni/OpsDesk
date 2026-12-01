@@ -5,6 +5,20 @@ import * as settingsApi from '@/features/settings/api'
 const keys = {
   email: ['settings', 'email'] as const,
   general: ['settings', 'general'] as const,
+  sla: ['settings', 'sla'] as const,
+}
+
+export function useSlaPolicies(enabled: boolean) {
+  return useQuery({ queryKey: keys.sla, queryFn: settingsApi.getSlaPolicies, enabled })
+}
+
+export function useUpdateSlaPolicies() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: settingsApi.updateSlaPolicies,
+    onSuccess: (saved) => queryClient.setQueryData(keys.sla, saved),
+  })
 }
 
 export function useGeneralSettings(enabled: boolean) {

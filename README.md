@@ -227,10 +227,10 @@ Permissões:
 * visualizar indicadores por técnico, categoria e prioridade;
 * visualizar histórico completo;
 * gerenciar usuários: cadastrar, promover, rebaixar, desativar, reativar, excluir conta sem histórico e redefinir senha (seção 13.9);
-* administrar feriados (seção 13.11) e as configurações gerais e de e-mail (seção 13.12);
+* administrar feriados (seção 13.11) e as configurações gerais, de SLA e de e-mail (seção 13.12);
 * importar chamados de outra ferramenta (seção 13.14);
 * excluir mensagem da caixa de SPAM;
-* alterar a tabela de SLA, futuramente.
+* alterar a tabela de SLA (seção 13.12).
 
 ---
 
@@ -499,6 +499,8 @@ A versão 1 terá um SLA simples baseado na prioridade do chamado.
 | Média      |     8 horas úteis |       3 dias úteis |
 | Alta       |     4 horas úteis |         1 dia útil |
 | Crítica    |       1 hora útil |      4 horas úteis |
+
+A tabela abaixo é a do seed. O administrador a altera em Configurações → SLA (seção 13.12), e o prazo novo vale para os chamados abertos dali em diante.
 
 O prazo é calculado uma única vez, na criação do chamado, e gravado em `SlaResponseDueAt` e `SlaResolutionDueAt`. Não existe processo em segundo plano recalculando prazos: um chamado está vencido quando `now() > prazo` e o chamado ainda não atingiu o marco correspondente.
 
@@ -881,6 +883,8 @@ Filtros:
 * responsável;
 * data de criação — período em datas de calendário, inclusivas nas duas pontas, contadas em horário de São Paulo: um chamado aberto às 23:30 do dia 9 é do dia 9.
 
+**Abre na fila em aberto.** Sem status na URL, a lista da equipe mostra os chamados que ainda não terminaram — aberto, em triagem, em atendimento e aguardando usuário —, com esses alternadores marcados. **Todos** é escolha explícita e fica na URL (`status=all`); desmarcar o último status também mostra todos, em vez de voltar ao padrão. A busca ignora o padrão, porque quem procura um código quer achá-lo esteja ele como estiver. O solicitante continua abrindo em todos os próprios chamados.
+
 Ordenação: mais recentes, mais antigos, prazo mais próximo, prioridade, e **atualizados recentemente**. Nesta última, comentário conta como atualização — é a resposta do solicitante que a equipe mais precisa ver subir na fila.
 
 **Mudança de status em lote.** A equipe marca chamados na lista, um a um ou todos da página, e aplica o mesmo status a todos. Serve, por exemplo, para fechar de uma vez os resolvidos da semana.
@@ -983,7 +987,7 @@ Só administrador. Os feriados de um ano, com navegação entre anos, ligados e 
 
 ### 13.12 Configurações
 
-Só administrador, em duas abas.
+Só administrador, em três abas.
 
 **Geral:**
 
@@ -991,6 +995,8 @@ Só administrador, em duas abas.
 * **autocadastro**, ligado ou desligado. Desligado, só o administrador cria contas;
 * **domínios de e-mail aceitos no autocadastro**, como `empresa.com.br`. A comparação é exata: `empresa.com.br` não aceita `outra-empresa.com.br` nem `sub.empresa.com.br`. Lista vazia aceita qualquer domínio. A mesma lista serve à caixa monitorada configurada para aceitar só domínios internos;
 * **entrar com a conta Microsoft**, ligado ou desligado. Usa o aplicativo do Entra ID da aba E-mail — tenant, client id e secret —, que precisa ter o tenant pelo ID ou pelo domínio, nunca `common` ou `organizations`. A tela mostra o URI de redirecionamento a registrar no aplicativo e avisa enquanto faltar algo. É independente do autocadastro: com o autocadastro desligado, as pessoas do tenant continuam entrando pela Microsoft, e só a conta com senha deixa de ser criada pelo portal.
+
+**SLA:** os prazos de resposta e de resolução de cada prioridade, em horas úteis (seção 8), com o equivalente em dias úteis ao lado. Cada prazo vai de 1 a 2.500 horas, e o de resolução não pode ser menor que o de resposta. O prazo novo vale para o chamado aberto dali em diante e para a reclassificação de prioridade, que recalcula pela tabela vigente (seção 7). O chamado em andamento fica com o prazo com que nasceu: mudar a regra no meio dele faria vencer de uma vez chamados que estavam no prazo quando a equipe os priorizou.
 
 **E-mail:** envio pelo Microsoft Graph e caixas monitoradas — ver seção 18, versão 1.2, e [docs/integracao-email.md](docs/integracao-email.md).
 
@@ -1654,7 +1660,6 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Sincronização contínua com Freshdesk ou Freshservice | só faz sentido se as duas ferramentas forem conviver. Para migrar, a importação por arquivo resolve |
 | Importação do GLPI | a origem já existe no modelo; falta o mapeamento das colunas da exportação |
 | Leitura de caixa por IMAP | só se aparecer caixa fora do Microsoft 365 |
-| Tabela de SLA editável pela interface | qual chamado o prazo novo alcança: só os abertos dali em diante, como nos feriados, é a resposta mais provável |
 | Atribuição automática | por categoria, por rodízio ou por carga — e o que fazer com quem está ausente |
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |
 | Base de conhecimento | artigos de solução escritos pela equipe e consultados pelo solicitante antes de abrir chamado. Falta decidir quem publica, se há artigo só para a equipe (a mesma fronteira do comentário interno) e se um chamado resolvido vira rascunho de artigo |

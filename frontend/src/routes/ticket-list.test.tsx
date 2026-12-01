@@ -96,6 +96,47 @@ describe('filtros da lista na URL', () => {
     expect(params.get('mine')).toBeNull()
   })
 
+  it('a equipe abre na fila em aberto, e "Todos" fica na URL', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<TicketList />, { route: '/chamados' })
+
+    await waitFor(() =>
+      expect(lastQuery()?.status).toEqual(['Open', 'Triage', 'InProgress', 'WaitingOnRequester']),
+    )
+    expect(screen.getByRole('button', { name: 'Em atendimento' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Resolvido' })).toHaveAttribute('aria-pressed', 'false')
+    // O padrão não aparece como filtro que a pessoa pôs.
+    expect(screen.queryByText('Filtros ativos:')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Todos' }))
+
+    expect(locationSearch().getAll('status')).toEqual(['all'])
+    await waitFor(() => expect(lastQuery()?.status).toBeUndefined())
+  })
+
+  it('desmarcar o último status mostra todos, em vez de voltar ao padrão', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<TicketList />, { route: '/chamados?status=Open' })
+
+    await user.click(await screen.findByRole('button', { name: 'Aberto' }))
+
+    expect(locationSearch().getAll('status')).toEqual(['all'])
+  })
+
+  it('a busca procura em qualquer status', async () => {
+    renderWithProviders(<TicketList />, { route: '/chamados?search=OPS-000042' })
+    await waitFor(() => expect(lastQuery()).toMatchObject({ search: 'OPS-000042', status: undefined }))
+  })
+
+  it('o solicitante abre com todos os próprios chamados', async () => {
+    renderWithProviders(<TicketList />, { role: 'Requester', route: '/chamados' })
+    await waitFor(() => expect(ticketsApi.listTickets).toHaveBeenCalled())
+
+    expect(lastQuery()?.status).toBeUndefined()
+  })
+
   it('solicitante não recebe os filtros da equipe', async () => {
     renderWithProviders(<TicketList />, { role: 'Requester', route: '/chamados' })
 

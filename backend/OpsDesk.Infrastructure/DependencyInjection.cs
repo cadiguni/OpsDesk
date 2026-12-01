@@ -128,6 +128,7 @@ public static class DependencyInjection
         services.AddScoped<MicrosoftSignInSettings>();
         services.AddScoped<PasswordResetService>();
         services.AddScoped<SystemSettingsService>();
+        services.AddScoped<SlaPolicyAdministrationService>();
         services.AddScoped<TicketService>();
         services.AddSingleton<ReopenPolicy>();
         services.AddScoped<TicketCommentService>();

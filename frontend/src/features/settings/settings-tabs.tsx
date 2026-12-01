@@ -7,6 +7,7 @@ export function SettingsTabs() {
   return (
     <nav aria-label="Seções das configurações" className="flex gap-1 border-b">
       <Tab to="/configuracoes/geral">Geral</Tab>
+      <Tab to="/configuracoes/sla">SLA</Tab>
       <Tab to="/configuracoes/email">E-mail</Tab>
     </nav>
   )

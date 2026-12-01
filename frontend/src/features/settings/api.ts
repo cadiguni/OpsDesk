@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import type { TicketPriority } from '@/domain/enums'
 
 /**
  * Configuração do envio de e-mail como a API a devolve.
@@ -73,6 +74,25 @@ export async function getGeneralSettings(): Promise<GeneralSettings> {
 
 export async function updateGeneralSettings(input: UpdateGeneralSettingsInput): Promise<GeneralSettings> {
   const { data } = await api.put<GeneralSettings>('/api/admin/settings/general', input)
+
+  return data
+}
+
+/** Prazo de uma prioridade, em horas úteis (um dia útil são dez horas, das 08:00 às 18:00). */
+export type SlaPolicy = {
+  priority: TicketPriority
+  responseHours: number
+  resolutionHours: number
+}
+
+export async function getSlaPolicies(): Promise<SlaPolicy[]> {
+  const { data } = await api.get<SlaPolicy[]>('/api/admin/settings/sla')
+
+  return data
+}
+
+export async function updateSlaPolicies(policies: SlaPolicy[]): Promise<SlaPolicy[]> {
+  const { data } = await api.put<SlaPolicy[]>('/api/admin/settings/sla', { policies })
 
   return data
 }
