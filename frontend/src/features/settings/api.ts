@@ -62,6 +62,9 @@ export type GeneralSettings = {
 
   /** O aplicativo do Entra ID da configuração de e-mail está completo. Só leitura. */
   microsoftSignInReady: boolean
+
+  /** Atribuição automática na abertura (README, 10.1). */
+  autoAssignmentEnabled: boolean
 }
 
 export type UpdateGeneralSettingsInput = Omit<GeneralSettings, 'microsoftSignInReady'>

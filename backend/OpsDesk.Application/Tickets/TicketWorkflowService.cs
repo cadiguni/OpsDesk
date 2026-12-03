@@ -300,12 +300,19 @@ public class TicketWorkflowService(
         return new AssignResult.Assigned(detail!);
     }
 
-    /// <summary>Técnicos e gestores ativos, para o seletor de responsável.</summary>
-    public Task<List<StaffOption>> ListStaffAsync(CancellationToken cancellationToken = default) =>
-        db.Users
+    /// <summary>
+    /// Técnicos e gestores ativos, para o seletor de responsável. Quem está ausente continua
+    /// na lista, com a data de volta: o seletor avisa, mas não impede.
+    /// </summary>
+    public Task<List<StaffOption>> ListStaffAsync(CancellationToken cancellationToken = default)
+    {
+        var now = clock.UtcNow;
+
+        return db.Users
             .AsNoTracking()
             .Where(u => u.IsActive && (u.Role == UserRole.Technician || u.Role == UserRole.Manager))
             .OrderBy(u => u.Name)
-            .Select(u => new StaffOption(u.Id, u.Name, u.Role))
+            .Select(u => new StaffOption(u.Id, u.Name, u.Role, u.AbsentUntil > now ? u.AbsentUntil : null))
             .ToListAsync(cancellationToken);
+    }
 }

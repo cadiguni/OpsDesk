@@ -668,14 +668,14 @@ Só Portal e E-mail entram nos indicadores de SLA (seção 8.3).
 
 Um chamado pode ou não possuir técnico responsável.
 
-Ao ser criado, o chamado ficará sem responsável.
+Ao ser criado, o chamado fica sem responsável, a menos que a atribuição automática esteja ligada (seção 10.1).
 
 Um chamado poderá ser atribuído de quatro formas:
 
 1. técnico assume manualmente;
 2. técnico encaminha para outro técnico;
 3. administrador atribui a um técnico;
-4. regra automática, em versão futura.
+4. atribuição automática na abertura (seção 10.1).
 
 Encaminhar não é privilégio de gestão: quem recebeu o chamado errado precisa poder passá-lo adiante sem depender do administrador. E, como a equipe enxerga a fila inteira (seção 4.4), encaminhar não tira o chamado da vista de quem encaminhou — dá para acompanhar o que foi passado adiante.
 
@@ -684,6 +684,25 @@ Quando um técnico assumir o chamado:
 * o campo responsável será atualizado;
 * o status poderá mudar para “Em atendimento”;
 * um registro será adicionado ao histórico.
+
+### 10.1 Atribuição automática e ausência
+
+**Desligada por padrão**, em Configurações > Geral (seção 13.12). Ligada, o chamado novo — do portal ou do e-mail — já nasce com responsável:
+
+1. **pela categoria.** Cada categoria pode ter responsáveis, técnicos ou administradores, marcados em Categorias (seção 13.10). O chamado vai para um deles, em rodízio;
+2. **pelo rodízio da equipe**, quando a categoria não tem responsável disponível. Entram só os técnicos: o administrador recebe pela categoria quando é marcado nela, e não por reserva.
+
+O rodízio escolhe quem recebeu chamado automático há mais tempo, e quem nunca recebeu vem primeiro. É o último recebimento automático que conta, e não quantos chamados a pessoa tem: atribuição manual não mexe na vez de ninguém.
+
+**Ausência.** Cada pessoa da equipe marca em `/ausencias` até quando está fora, por férias ou folga; o administrador marca a de qualquer um. A tela pede o último dia fora, e a API guarda o instante da volta: a meia-noite de São Paulo do dia seguinte. Quem está ausente:
+
+* **não recebe chamado pela atribuição automática**, nem pela categoria nem pelo rodízio. Com todos os responsáveis da categoria ausentes, o chamado vai para o rodízio da equipe;
+* **continua com os chamados que já tinha.** Ausência não move chamado sozinha: a equipe vê o aviso "ausente até" no cartão, no detalhe e nos seletores de responsável, e passa o chamado a quem está trabalhando. A lista tem o filtro **Responsável ausente** para isso;
+* volta à atribuição sozinho no dia da volta, ou antes, pelo botão **Voltei**.
+
+A volta precisa ser depois de agora e no máximo um ano à frente. A ausência e o aviso são só da equipe: o solicitante não vê nada disso. Cada mudança entra na trilha da conta (seção 13.9).
+
+A atribuição automática gera um evento no histórico, sem autor e dizendo se veio da categoria ou do rodízio, e avisa o responsável escolhido pela notificação do portal. O solicitante não recebe aviso nenhum por isso. A importação de chamados nunca atribui: o chamado importado vem com o responsável da origem, se houver.
 
 ---
 
@@ -779,7 +798,8 @@ Eventos que devem ser registrados:
 * reabertura do chamado;
 * categoria definida pela classificação automática (seção 7.1), sem autor e com a palavra-chave que decidiu;
 * categoria definida pelos chamados parecidos (seção 7.3), sem autor e com o código do mais parecido. Só a equipe vê esse evento;
-* tag posta ou tirada (seção 7.2), com o nome da tag. Só a equipe vê esses eventos.
+* tag posta ou tirada (seção 7.2), com o nome da tag. Só a equipe vê esses eventos;
+* responsável definido pela atribuição automática (seção 10.1), sem autor, dizendo se foi pela categoria ou pelo rodízio da equipe.
 
 Cada item de histórico deve conter:
 
@@ -1029,7 +1049,9 @@ Regras:
 
 Só administrador. Lista todas as categorias, ativas e desativadas, com busca por nome e filtro por situação, e quantos chamados cada uma tem, no total e em aberto. Também mostra as palavras-chave de cada uma e o acerto da classificação automática: quantos chamados ela classificou ali e quantos a equipe reclassificou (seção 7.1).
 
-Ações: **criar**, **editar** nome, descrição e palavras-chave, **desativar** e **reativar**. Não existe exclusão.
+Ações: **criar**, **editar** nome, descrição, palavras-chave e responsáveis, **desativar** e **reativar**. Não existe exclusão.
+
+Os **responsáveis** recebem os chamados novos da categoria quando a atribuição automática está ligada (seção 10.1). Só técnico ou administrador ativo pode ser marcado (400). Quem já era responsável e saiu da equipe depois não impede salvar a categoria: a atribuição o ignora.
 
 Regras:
 
@@ -1057,6 +1079,7 @@ Só administrador, em três abas.
 * **nome da organização**, que aparece no login, no menu e nos e-mails de convite e de senha;
 * **autocadastro**, ligado ou desligado. Desligado, só o administrador cria contas;
 * **domínios de e-mail aceitos no autocadastro**, como `empresa.com.br`. A comparação é exata: `empresa.com.br` não aceita `outra-empresa.com.br` nem `sub.empresa.com.br`. Lista vazia aceita qualquer domínio. A mesma lista serve à caixa monitorada configurada para aceitar só domínios internos;
+* **atribuição automática**, ligada ou desligada (seção 10.1). Desligada por padrão;
 * **entrar com a conta Microsoft**, ligado ou desligado. Usa o aplicativo do Entra ID da aba E-mail — tenant, client id e secret —, que precisa ter o tenant pelo ID ou pelo domínio, nunca `common` ou `organizations`. A tela mostra o URI de redirecionamento a registrar no aplicativo e avisa enquanto faltar algo. É independente do autocadastro: com o autocadastro desligado, as pessoas do tenant continuam entrando pela Microsoft, e só a conta com senha deixa de ser criada pelo portal.
 
 **SLA:** os prazos de resposta e de resolução de cada prioridade, em horas úteis (seção 8), com o equivalente em dias úteis ao lado. Cada prazo vai de 1 a 2.500 horas, e o de resolução não pode ser menor que o de resposta. O prazo novo vale para o chamado aberto dali em diante e para a reclassificação de prioridade, que recalcula pela tabela vigente (seção 7). O chamado em andamento fica com o prazo com que nasceu: mudar a regra no meio dele faria vencer de uma vez chamados que estavam no prazo quando a equipe os priorizou.
@@ -1154,6 +1177,10 @@ Ações:
 
 Nenhuma das três reescreve o histórico dos chamados: o evento guarda o nome da tag da época, como a trilha da conta guarda o nome do cargo. E nenhuma gera evento novo nos chamados — é mudança de catálogo, e não de chamado.
 
+### 13.18 Ausências
+
+Da equipe, em `/ausencias`. Lista a equipe com quem está ausente e até quando, porque é ela que diz para quem passar um chamado. Cada pessoa marca, muda ou encerra a própria ausência, em "Minha ausência"; o administrador faz o mesmo com a de qualquer um. Regras na seção 10.1.
+
 ---
 
 ## 14. Entidades principais
@@ -1173,6 +1200,8 @@ Campos:
 * IsActive;
 * MustChangePassword;
 * EntraObjectId;
+* AbsentUntil — ausente até este instante, exclusivo; só para a equipe (seção 10.1);
+* LastAutoAssignedAt — último chamado recebido pela atribuição automática, que decide a vez no rodízio;
 * CreatedAt;
 * UpdatedAt.
 
@@ -1245,6 +1274,7 @@ Campos:
 * Name;
 * Description;
 * Keywords — palavras-chave da classificação automática (seção 7.1);
+* AssigneeIds — responsáveis da atribuição automática (seção 10.1);
 * IsActive;
 * CreatedAt;
 * UpdatedAt.
@@ -1342,7 +1372,7 @@ Campos:
 
 * Id;
 * UserId;
-* Action — `Created`, `RoleChanged`, `JobTitleChanged`, `Deactivated`, `Reactivated`, `PasswordChanged`, `PasswordReset`, `PasswordSetByLink` ou `MicrosoftAccountLinked`;
+* Action — `Created`, `RoleChanged`, `JobTitleChanged`, `Deactivated`, `Reactivated`, `PasswordChanged`, `PasswordReset`, `PasswordSetByLink`, `MicrosoftAccountLinked` ou `AbsenceChanged`;
 * PreviousValue;
 * NewValue;
 * ChangedById;
@@ -1375,6 +1405,7 @@ Campos:
 * OrganizationName;
 * AllowSelfRegistration;
 * AllowedEmailDomains;
+* AutoAssignmentEnabled — atribuição automática (seção 10.1), desligada por padrão;
 * UpdatedById;
 * CreatedAt;
 * UpdatedAt.
@@ -1432,6 +1463,7 @@ Pode acessar:
 * chamados atribuídos a ele, pelo filtro "Meus chamados";
 * comentários internos;
 * tags dos chamados: ver, pôr e tirar (seção 7.2);
+* ausências da equipe: ver todas e marcar a própria (seção 10.1);
 * histórico dos chamados que pode atender;
 * e-mails recebidos e caixa de SPAM, sem excluir mensagem.
 
@@ -1457,6 +1489,7 @@ Pode acessar:
 * administração de usuários: cadastro, perfil, desativação e redefinição de senha, exceto na própria conta (seção 13.9);
 * administração de categorias: criar, editar, desativar e reativar (seção 13.10);
 * administração de tags: renomear, mesclar e excluir (seção 13.17);
+* ausência de qualquer pessoa da equipe (seção 13.18);
 * administração de feriados (seção 13.11);
 * configurações gerais e de e-mail (seção 13.12);
 * importação de chamados (seção 13.14);
@@ -1738,7 +1771,9 @@ O caminho está preparado: é uma implementação nova de `IAttachmentStorage` (
 
 **Entregue: categoria pelos chamados parecidos.** Quando nenhuma palavra-chave decide, a categoria vem dos chamados encerrados com título parecido, com critério rígido: três deles e dois terços dos parecidos. No e-mail aplica, no portal sugere (seção 7.3).
 
-São as três primeiras das quatro etapas combinadas para organizar a fila:
+**Entregue: atribuição automática por categoria, com ausência.** Ligada nas configurações, o chamado novo vai para um responsável da categoria, em rodízio, ou para o rodízio dos técnicos. Quem marca ausência fica de fora, e os chamados que já eram dele aparecem com o aviso, para a equipe passá-los adiante (seção 10.1).
+
+São as quatro etapas combinadas para organizar a fila:
 
 1. classificação por palavras-chave;
 2. tags livres;
@@ -1757,7 +1792,6 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Sincronização contínua com Freshdesk ou Freshservice | só faz sentido se as duas ferramentas forem conviver. Para migrar, a importação por arquivo resolve |
 | Importação do GLPI | a origem já existe no modelo; falta o mapeamento das colunas da exportação |
 | Leitura de caixa por IMAP | só se aparecer caixa fora do Microsoft 365 |
-| Atribuição automática | por categoria, com rodízio como reserva (decidido); falta o que fazer com quem está ausente — férias e folga |
 | Classificação por IA | fora por ora: tem custo por chamado e manda o texto para fora da empresa, o que pesa em instalação de terceiros. Se voltar, entra como opção do administrador, com as palavras-chave como reserva (seção 7.1) |
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |
 | Base de conhecimento | artigos de solução escritos pela equipe e consultados pelo solicitante antes de abrir chamado. Falta decidir quem publica, se há artigo só para a equipe (a mesma fronteira do comentário interno) e se um chamado resolvido vira rascunho de artigo |

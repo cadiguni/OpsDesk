@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleUser, Clock, Folder, History, Tag, UserRound } from 'lucide-react'
+import { CalendarOff, CircleUser, Clock, Folder, History, Tag, UserRound } from 'lucide-react'
 
 import { TicketPriorityBadge, TicketStatusBadge } from '@/components/ticket-badges'
 import { slaMeasuredSources, type TicketPriority } from '@/domain/enums'
 import { useSession } from '@/features/auth/session-context'
+import { absenceSuffix, describeAbsence } from '@/features/staff/absence'
 import { useAssign, useStaff } from '@/features/tickets/queries'
 import { deadlineToneClasses, describeDeadline } from '@/features/tickets/sla-view'
 import type { TicketListItem } from '@/features/tickets/types'
@@ -117,6 +118,15 @@ export function TicketCard({
             </Meta>
           )}
 
+          {/* Responsável de férias: a equipe passa o chamado a quem está trabalhando
+              (README, 10.1). Só a equipe recebe a data. */}
+          {ticket.assignedTechnicianAbsentUntil && (
+            <span className="text-sla-due-soon flex items-center gap-1 font-medium">
+              <CalendarOff aria-hidden className="size-3.5" />
+              Responsável {describeAbsence(ticket.assignedTechnicianAbsentUntil)}
+            </span>
+          )}
+
           {showUpdatedAt ? (
             <Meta icon={<History className="size-3.5" />}>
               <span title="Última atualização">Atualizado {formatDateTime(ticket.updatedAt)}</span>
@@ -202,7 +212,7 @@ function AssigneeSelect({ ticket }: { ticket: TicketListItem }) {
         )}
       >
         <option value="">Sem responsável</option>
-        {me && <option value={me.id}>Eu ({me.name})</option>}
+        {me && <option value={me.id}>Eu ({me.name}){absenceSuffix(me)}</option>}
         {missingCurrent && (
           <option value={current} disabled>
             {ticket.assignedTechnicianName ?? 'Responsável atual'}
@@ -211,6 +221,7 @@ function AssigneeSelect({ ticket }: { ticket: TicketListItem }) {
         {others.map((person) => (
           <option key={person.id} value={person.id}>
             {person.name}
+            {absenceSuffix(person)}
           </option>
         ))}
       </select>

@@ -21,7 +21,11 @@ public record ManagedCategory(
     DateTimeOffset CreatedAt,
     int OpenTickets,
     int TotalTickets,
-    CategoryClassificationStats Classification);
+    CategoryClassificationStats Classification,
+    IReadOnlyList<CategoryAssignee> Assignees);
+
+/// <summary>Responsável da categoria na atribuição automática (README, seção 10.1).</summary>
+public record CategoryAssignee(Guid Id, string Name);
 
 /// <summary>
 /// O acerto das palavras-chave da categoria: quantos chamados a classificação automática pôs
@@ -34,7 +38,12 @@ public record CategoryClassificationStats(int Classified, int Reclassified);
 /// Criação e edição usam o mesmo corpo, inteiro de uma vez. Palavras-chave ausentes valem
 /// como lista vazia: a categoria deixa de classificar.
 /// </summary>
-public record SaveCategoryRequest(string Name, string? Description, IReadOnlyList<string>? Keywords = null);
+/// <param name="AssigneeIds">
+/// Quem recebe os chamados novos da categoria, em rodízio. Nulo na edição mantém os atuais,
+/// para quem não manda o campo não apagar a escolha de ninguém.
+/// </param>
+public record SaveCategoryRequest(
+    string Name, string? Description, IReadOnlyList<string>? Keywords = null, IReadOnlyList<Guid>? AssigneeIds = null);
 
 public record ChangeCategoryActivationRequest(bool IsActive);
 
@@ -69,6 +78,11 @@ public abstract record SaveCategoryResult
     /// Desativar a última categoria ativa. Sem nenhuma, ninguém consegue abrir chamado e o
     /// <c>/ready</c> reprova a instalação — o que tira a API do balanceador.
     /// </summary>
+    public sealed record AssigneeInvalid : SaveCategoryResult
+    {
+        public string Message => "Responsável precisa ser técnico ou administrador ativo.";
+    }
+
     public sealed record LastActiveCategory : SaveCategoryResult
     {
         public string Message => "Esta é a única categoria ativa. Crie ou reative outra antes de desativá-la.";

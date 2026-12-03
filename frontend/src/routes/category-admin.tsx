@@ -24,6 +24,8 @@ import {
   saveCategorySchema,
   type SaveCategoryFields,
 } from '@/features/categories/schemas'
+import { describeAbsence } from '@/features/staff/absence'
+import { useStaff } from '@/features/tickets/queries'
 import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -241,6 +243,11 @@ function CategoryRow({ category }: { category: ManagedCategory }) {
               ))}
             </ul>
           )}
+          {category.assignees.length > 0 && (
+            <p className="text-muted-foreground mt-2 text-xs">
+              Responsáveis: {category.assignees.map((person) => person.name).join(', ')}
+            </p>
+          )}
           <p className="text-muted-foreground mt-1 text-xs">
             {category.totalTickets} chamado(s), {category.openTickets} em aberto
             {category.classification.classified > 0 && (
@@ -303,6 +310,13 @@ function CategoryForm({
   onSubmit: (input: SaveCategoryInput) => void
   onCancel: () => void
 }) {
+  const staff = useStaff(true)
+  const [assigneeIds, setAssigneeIds] = useState<string[]>(initial?.assignees.map((person) => person.id) ?? [])
+
+  function toggleAssignee(id: string) {
+    setAssigneeIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]))
+  }
+
   const form = useForm<SaveCategoryFields>({
     resolver: zodResolver(saveCategorySchema),
     defaultValues: {
@@ -321,6 +335,7 @@ function CategoryForm({
           name: fields.name,
           description: fields.description || undefined,
           keywords: parseKeywords(fields.keywords),
+          assigneeIds,
         }),
       )}
     >
@@ -352,6 +367,32 @@ function CategoryForm({
           />
         )}
       </Field>
+
+      {/* Caixas de seleção e não multisseleção nativa: a equipe é pequena, e ver todo mundo
+          marcado ou não de uma vez é o que a escolha pede. */}
+      <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">Responsáveis</legend>
+        <p className="text-muted-foreground text-xs">
+          Com a atribuição automática ligada, em Configurações, o chamado novo desta categoria vai para um deles, em
+          rodízio, pulando quem está ausente. Nenhum marcado: vai para o rodízio entre os técnicos.
+        </p>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          {staff.data?.map((person) => (
+            <label key={person.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={assigneeIds.includes(person.id)}
+                onChange={() => toggleAssignee(person.id)}
+              />
+              {person.name}
+              {person.absentUntil && (
+                <span className="text-sla-due-soon text-xs">({describeAbsence(person.absentUntil)})</span>
+              )}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {Boolean(error) && (
         <p role="alert" className="text-destructive text-sm">

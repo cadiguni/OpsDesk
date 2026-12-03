@@ -20,6 +20,8 @@ export type TicketListItem = {
   source: TicketSource
   /** Só para a equipe; para o solicitante vem sempre vazia. */
   tags: TagItem[]
+  /** O responsável está ausente até este instante. Só para a equipe. */
+  assignedTechnicianAbsentUntil?: string | null
 }
 
 export type TicketDetail = {
@@ -48,6 +50,8 @@ export type TicketDetail = {
   allowedNextStatuses: TicketStatus[]
   /** Fechado: até quando ainda pode ser reaberto. Nulo nos demais status. */
   reopenableUntil: string | null
+  /** O responsável está ausente até este instante. Só para a equipe. */
+  assignedTechnicianAbsentUntil?: string | null
 }
 
 export type CategoryOption = {
@@ -94,6 +98,8 @@ export type TicketQuery = {
   search?: string
   /** Nome da tag, comparado sem caixa nem acento. O servidor ignora para o solicitante. */
   tag?: string
+  /** Só os chamados com responsável ausente. O servidor ignora para o solicitante. */
+  absentAssignee?: boolean
   /** Instante inicial, inclusivo. */
   createdFrom?: string
   /** Instante final, exclusivo. */
@@ -130,6 +136,8 @@ export type TicketHistoryAction =
   | 'CategoryClassifiedBySimilarTickets'
   | 'TagAdded'
   | 'TagRemoved'
+  | 'AutoAssignedByCategory'
+  | 'AutoAssignedByRotation'
 
 export type TicketHistoryEntry = {
   id: string
@@ -145,6 +153,8 @@ export type StaffOption = {
   id: string
   name: string
   role: UserRole
+  /** Ausente até este instante, exclusivo (README, 10.1); nulo para quem está trabalhando. */
+  absentUntil: string | null
 }
 
 export type Attachment = {

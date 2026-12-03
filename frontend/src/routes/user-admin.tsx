@@ -291,6 +291,7 @@ const auditLabels: Record<UserAuditAction, string> = {
   PasswordSetByLink: 'Senha definida pelo link do e-mail',
   MicrosoftAccountLinked: 'Passou a entrar com a conta Microsoft',
   JobTitleChanged: 'Cargo alterado',
+  AbsenceChanged: 'Ausência alterada',
   NameChanged: 'Nome alterado',
 }
 

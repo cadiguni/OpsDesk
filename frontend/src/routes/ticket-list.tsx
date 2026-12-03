@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlarmClock, Search, Tag, UserRound, UserX, X } from 'lucide-react'
+import { AlarmClock, CalendarOff, Search, Tag, UserRound, UserX, X } from 'lucide-react'
 
 import { Pagination } from '@/components/pagination'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -83,6 +83,10 @@ export function TicketList() {
   const mine = params.get('mine') === 'true'
   const overdue = params.get('overdue') === 'true'
 
+  // Chamados de quem está de férias, para passar a quem está trabalhando (README, 10.1).
+  // Da equipe, como a tag.
+  const absentAssignee = isStaff && params.get('absentAssignee') === 'true'
+
   // Responsável escolhido na lista da equipe. "Meus chamados" continua como atalho, e os
   // dois se excluem: escolher um limpa o outro.
   const assignedTechnicianId = params.get('assignedTechnicianId') ?? undefined
@@ -114,6 +118,7 @@ export function TicketList() {
     assignedTechnicianId: mine ? user?.id : assignedTechnicianId,
     unassigned: unassigned || undefined,
     overdue: overdue || undefined,
+    absentAssignee: absentAssignee || undefined,
     search: search || undefined,
     tag: tag || undefined,
     createdFrom: from ? startOfDayInSaoPaulo(from) : undefined,
@@ -237,6 +242,9 @@ export function TicketList() {
       ? [{ key: 'unassigned', label: 'Sem responsável', clear: () => update({ unassigned: null }) }]
       : []),
     ...(overdue ? [{ key: 'overdue', label: 'Vencidos', clear: () => update({ overdue: null }) }] : []),
+    ...(absentAssignee
+      ? [{ key: 'absentAssignee', label: 'Responsável ausente', clear: () => update({ absentAssignee: null }) }]
+      : []),
   ]
 
   function clearAll() {
@@ -422,6 +430,15 @@ export function TicketList() {
                 onClick={() => update({ overdue: overdue ? null : 'true' })}
               >
                 <AlarmClock className="size-3.5" /> Vencidos
+              </FilterChip>
+
+              <FilterChip
+                active={absentAssignee}
+                onClick={() =>
+                  update({ absentAssignee: absentAssignee ? null : 'true', unassigned: null })
+                }
+              >
+                <CalendarOff className="size-3.5" /> Responsável ausente
               </FilterChip>
             </>
           )}

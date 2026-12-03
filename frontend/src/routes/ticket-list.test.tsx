@@ -23,7 +23,7 @@ beforeEach(() => {
   })
   vi.mocked(ticketsApi.listCategories).mockResolvedValue([])
   vi.mocked(ticketsApi.listStaff).mockResolvedValue([
-    { id: 'tech-2', name: 'Bruno Técnico', role: 'Technician' },
+    { id: 'tech-2', name: 'Bruno Técnico', role: 'Technician', absentUntil: null },
   ])
   vi.mocked(tagsApi.searchTags).mockResolvedValue([])
 })
@@ -287,11 +287,57 @@ describe('mudança de status em lote', () => {
   })
 })
 
+describe('responsável ausente', () => {
+  it('a equipe filtra pelos chamados de quem está ausente, e o filtro fica na URL', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<TicketList />, { route: '/chamados?unassigned=true' })
+
+    await user.click(await screen.findByRole('button', { name: 'Responsável ausente' }))
+
+    await waitFor(() => expect(lastQuery()).toMatchObject({ absentAssignee: true }))
+    // Responsável ausente e sem responsável se excluem: ligar um desliga o outro.
+    expect(lastQuery()?.unassigned).toBeUndefined()
+    expect(locationSearch().toString()).toBe('absentAssignee=true')
+  })
+
+  it('o cartão avisa a ausência com o último dia fora', async () => {
+    vi.mocked(ticketsApi.listTickets).mockResolvedValue({
+      items: [
+        listItem('t1', 'OPS-000001', {
+          assignedTechnicianId: 'tech-2',
+          assignedTechnicianName: 'Bruno Técnico',
+          // Volta na meia-noite do dia 16 em São Paulo: o último dia fora é o 15.
+          assignedTechnicianAbsentUntil: '2026-12-16T03:00:00Z',
+        }),
+      ],
+      page: 1,
+      pageSize: 25,
+      totalCount: 1,
+      totalPages: 1,
+      hasNextPage: false,
+    })
+
+    renderWithProviders(<TicketList />, { route: '/chamados' })
+
+    expect(await screen.findByText('Responsável ausente até 15/12/2026')).toBeInTheDocument()
+  })
+
+  it('o solicitante não tem o filtro, nem pela URL', async () => {
+    renderWithProviders(<TicketList />, { role: 'Requester', route: '/chamados?absentAssignee=true' })
+
+    await waitFor(() => expect(ticketsApi.listTickets).toHaveBeenCalled())
+
+    expect(lastQuery()?.absentAssignee).toBeUndefined()
+    expect(screen.queryByRole('button', { name: 'Responsável ausente' })).not.toBeInTheDocument()
+  })
+})
+
 describe('responsável direto no cartão', () => {
   beforeEach(() => {
     vi.mocked(ticketsApi.listStaff).mockResolvedValue([
-      { id: userOf('Technician').id, name: userOf('Technician').name, role: 'Technician' },
-      { id: 'tech-2', name: 'Bruno Técnico', role: 'Technician' },
+      { id: userOf('Technician').id, name: userOf('Technician').name, role: 'Technician', absentUntil: null },
+      { id: 'tech-2', name: 'Bruno Técnico', role: 'Technician', absentUntil: null },
     ])
     vi.mocked(ticketsApi.listTickets).mockResolvedValue({
       items: [

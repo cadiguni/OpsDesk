@@ -25,7 +25,8 @@ public class TicketService(
     IClock clock,
     AttachmentService attachments,
     ReopenPolicy reopening,
-    TagService tagService)
+    TagService tagService,
+    AutoAssignmentService autoAssignment)
 {
     /// <summary>
     /// Chamado aberto por e-mail (docs/integracao-email.md, seção 4.7). Origem <c>Email</c>,
@@ -76,6 +77,10 @@ public class TicketService(
             SlaResolutionDueAt = deadlines.ResolutionDueAt,
             CreatedAt = now
         };
+
+        // Depois da classificação, que já está na categoria do chamado: é dela que saem os
+        // responsáveis (README, seção 10.1).
+        await autoAssignment.AssignAsync(ticket, cancellationToken);
 
         db.Tickets.Add(ticket);
         await db.SaveChangesAsync(cancellationToken);
@@ -157,6 +162,8 @@ public class TicketService(
             CreatedAt = now
         };
 
+        await autoAssignment.AssignAsync(ticket, cancellationToken);
+
         db.Tickets.Add(ticket);
 
         // Anexos da abertura são sempre públicos: é o print que o solicitante mandou junto
@@ -191,6 +198,16 @@ public class TicketService(
             tickets = tickets.Where(t => t.Tags.Any(tt => tt.Tag.NormalizedName == tag));
         }
 
+        var now = clock.UtcNow;
+
+        if (viewer.IsStaff && filter.AbsentAssignee == true)
+        {
+            tickets = tickets.Where(t => t.AssignedTechnician != null && t.AssignedTechnician.AbsentUntil > now);
+        }
+
+        // A ausência do responsável é assunto da equipe, como a tag.
+        var staff = viewer.IsStaff;
+
         var query = tickets
             .ApplySort(filter.Sort)
             .Select(t => new TicketListItem(
@@ -209,7 +226,12 @@ public class TicketService(
                 t.FirstRespondedAt,
                 t.ResolvedAt,
                 t.UpdatedAt,
-                t.Source));
+                t.Source)
+            {
+                AssignedTechnicianAbsentUntil = staff && t.AssignedTechnician != null && t.AssignedTechnician.AbsentUntil > now
+                    ? t.AssignedTechnician.AbsentUntil
+                    : null
+            });
 
         var page = await query.ToPagedResultAsync(filter.Page, cancellationToken);
 
@@ -238,6 +260,8 @@ public class TicketService(
     public async Task<TicketDetail?> GetAsync(
         Guid id, TicketViewer viewer, CancellationToken cancellationToken = default)
     {
+        var now = clock.UtcNow;
+
         var row = await db.Tickets
             .AsNoTracking()
             .VisibleTo(viewer)
@@ -264,7 +288,10 @@ public class TicketService(
                 t.ResolvedAt,
                 t.ClosedAt,
                 t.SlaPausedAt != null,
-                t.SlaPausedBusinessMinutes))
+                t.SlaPausedBusinessMinutes,
+                t.AssignedTechnician != null && t.AssignedTechnician.AbsentUntil > now
+                    ? t.AssignedTechnician.AbsentUntil
+                    : null))
             .SingleOrDefaultAsync(cancellationToken);
 
         return row is null ? null : ToDetail(row, viewer);
@@ -341,7 +368,8 @@ public class TicketService(
         DateTimeOffset? ResolvedAt,
         DateTimeOffset? ClosedAt,
         bool SlaPaused,
-        int SlaPausedBusinessMinutes);
+        int SlaPausedBusinessMinutes,
+        DateTimeOffset? AssignedTechnicianAbsentUntil);
 
     private TicketDetail ToDetail(TicketDetailRow row, TicketViewer viewer) => new(
         row.Id,
@@ -377,7 +405,10 @@ public class TicketService(
             .Where(next => TicketStatusMachine.IsAllowedForRole(row.Status, next, viewer.Role))
             .Where(next => !TicketStatusMachine.IsReopening(row.Status, next)
                            || reopening.CanReopen(row.Status, row.ClosedAt, clock.UtcNow))],
-        reopening.ReopenableUntil(row.Status, row.ClosedAt));
+        reopening.ReopenableUntil(row.Status, row.ClosedAt))
+    {
+        AssignedTechnicianAbsentUntil = viewer.IsStaff ? row.AssignedTechnicianAbsentUntil : null
+    };
 }
 
 public abstract record CreateTicketResult

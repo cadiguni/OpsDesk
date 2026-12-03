@@ -80,6 +80,17 @@ public class TicketHistoryInterceptor(ICurrentUser currentUser, IClock clock) : 
                             bySimilar ? entry.Entity.AutoCategorySimilarTicketCode : entry.Entity.AutoCategoryKeyword,
                             null, now.AddMicroseconds(1)));
                     }
+
+                    // Depois da classificação, porque é da categoria que a atribuição parte.
+                    // Sem autor, como ela: quem escolheu foi a regra (README, seção 10.1).
+                    if (entry.Entity.AutoAssignment is { } basis && entry.Entity.AssignedTechnicianId is { } assignee)
+                    {
+                        entries.Add(Entry(entry.Entity.Id,
+                            basis == AutoAssignmentBasis.Category
+                                ? TicketHistoryAction.AutoAssignedByCategory
+                                : TicketHistoryAction.AutoAssignedByRotation,
+                            null, assignee.ToString(), null, now.AddMicroseconds(2)));
+                    }
                     break;
 
                 case EntityState.Modified:

@@ -45,6 +45,19 @@ public class User : IHasUpdatedAt
     /// </summary>
     public string? EntraObjectId { get; set; }
 
+    /// <summary>
+    /// Ausente — férias, folga — até este instante, exclusivo: a interface manda o início do
+    /// dia seguinte ao último dia de ausência. Enquanto não chegar, a pessoa sai da
+    /// atribuição automática, e a equipe vê o aviso nos chamados dela (README, seção 10.1).
+    /// </summary>
+    public DateTimeOffset? AbsentUntil { get; set; }
+
+    /// <summary>
+    /// A última vez que a atribuição automática deu um chamado a esta pessoa. É o que faz o
+    /// rodízio: o próximo vai para quem recebeu há mais tempo.
+    /// </summary>
+    public DateTimeOffset? LastAutoAssignedAt { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

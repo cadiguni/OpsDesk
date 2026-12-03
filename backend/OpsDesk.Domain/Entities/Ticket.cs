@@ -55,6 +55,15 @@ public class Ticket : IHasUpdatedAt
     public TicketSource Source { get; set; } = TicketSource.Portal;
 
     /// <summary>
+    /// Não é persistido: o recado do serviço de abertura para os interceptors de que o
+    /// responsável deste chamado novo veio da atribuição automática, e por quê. O histórico
+    /// registra o evento sem autor, e a notificação avisa o responsável — chamado criado não
+    /// notifica, e sem este recado a importação, que também cria chamado com responsável,
+    /// passaria a notificar.
+    /// </summary>
+    public AutoAssignmentBasis? AutoAssignment { get; set; }
+
+    /// <summary>
     /// Identificador na origem externa, como o <c>Message-ID</c> do e-mail que gerou o chamado.
     /// Nulo quando a origem é o portal.
     /// </summary>

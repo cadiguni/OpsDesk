@@ -16,6 +16,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         // text[] do PostgreSQL. A lista é curta e sempre lida inteira com a categoria; uma
         // tabela própria só acrescentaria junção.
         builder.Property(c => c.Keywords).IsRequired();
+        builder.Property(c => c.AssigneeIds).IsRequired();
 
         builder.HasIndex(c => c.Name).IsUnique();
     }

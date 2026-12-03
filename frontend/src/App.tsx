@@ -13,6 +13,7 @@ import { EmailSettingsPage } from '@/routes/email-settings'
 import { ForgotPassword } from '@/routes/forgot-password'
 import { GeneralSettingsPage } from '@/routes/general-settings'
 import { SlaSettingsPage } from '@/routes/sla-settings'
+import { StaffAbsence } from '@/routes/staff-absence'
 import { TagAdmin } from '@/routes/tag-admin'
 import { HolidayAdmin } from '@/routes/holiday-admin'
 import { InboundEmails } from '@/routes/inbound-emails'
@@ -65,6 +66,7 @@ export function App() {
                 <Route path="/configuracoes/geral" element={<GeneralSettingsPage />} />
                 <Route path="/configuracoes/sla" element={<SlaSettingsPage />} />
                 <Route path="/configuracoes/email" element={<EmailSettingsPage />} />
+                <Route path="/ausencias" element={<StaffAbsence />} />
                 <Route path="/notificacoes" element={<Notifications />} />
                 {/* Sem link em menu nenhum, de propósito: ver routes/arquibancada.tsx. */}
                 <Route path="/arquibancada" element={<Arquibancada />} />
