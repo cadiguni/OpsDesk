@@ -31,10 +31,10 @@ O commit vai junto da versão quando o build o conhece: no build local, pelo Git
 
 Tudo pelo workflow `.github/workflows/release.yml`, com o [release-please](https://github.com/googleapis/release-please):
 
-1. **Commits no padrão Conventional Commits** (já é a convenção do repositório): `feat:` sobe o MINOR, `fix:` o PATCH, e `feat!:` ou um rodapé `BREAKING CHANGE:` o MAJOR. `docs`, `test`, `ci`, `chore`, `refactor` e `build` não geram release nem aparecem nas notas.
+1. **Commits no padrão Conventional Commits**: `feat:` sobe o MINOR, `fix:` e `perf:` o PATCH, e `feat!:` ou um rodapé `BREAKING CHANGE:` o MAJOR. `docs`, `test`, `ci`, `chore`, `refactor` e `build` não geram release nem aparecem nas notas. Tipos, escopos, exemplos e como corrigir uma mensagem que já entrou na `main` estão no [CONTRIBUTING.md](../CONTRIBUTING.md).
 2. **A cada push na `main`**, o workflow mantém aberto um PR chamado `chore: release X.Y.Z`, com o número calculado, o CHANGELOG e os arquivos da seção 2 atualizados. Commits novos na `main` atualizam o mesmo PR.
 3. **Fazer o merge desse PR é lançar a versão.** O workflow cria a tag `vX.Y.Z` e a release no GitHub com as notas do CHANGELOG.
-4. **Implantar** é rodar a pipeline do repositório de deploy (`docs/azure.md`) — de preferência apontando para a tag, e não para a ponta da `main`.
+4. **Implantar** é rodar a pipeline do repositório de deploy (`docs/azure.md`) — de preferência apontando para a tag (`refs/tags/vX.Y.Z`), e não para a ponta da `main`. Só assim as imagens ganham também a tag da versão no registro.
 
 Não há pressa em fazer o merge do PR de release: ele pode acumular várias funcionalidades e sair quando fizer sentido implantar.
 

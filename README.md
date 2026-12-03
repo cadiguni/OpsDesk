@@ -18,6 +18,7 @@ Este documento é a especificação funcional do produto. Os detalhes técnicos 
 | [docs/integracao-email.md](docs/integracao-email.md) | ingestão de chamados por e-mail e caixa de SPAM (versão 2.0) |
 | [docs/instalacao.md](docs/instalacao.md) | instalação em produção: HTTPS, atualização, backup, Azure Blob, réplicas |
 | [docs/versionamento.md](docs/versionamento.md) | número de versão, releases automatizadas e o que muda em cada uma ([CHANGELOG.md](CHANGELOG.md)) |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | padrão das mensagens de commit e dos pull requests |
 | [CLAUDE.md](CLAUDE.md) | instruções para agentes de IA que trabalham no repositório |
 
 ### Como executar

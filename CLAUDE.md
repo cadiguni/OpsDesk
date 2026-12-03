@@ -75,6 +75,7 @@ Cada assunto tem uma única fonte de verdade. Antes de responder sobre regra de 
 | `docs/azure.md` | implantação no Azure App Service (sidecar), PostgreSQL Flexible e pipeline |
 | `docs/atendimento-e-aparencia.md` | enviar e fechar, interface de atendimento, temas |
 | `docs/versionamento.md` | versão `MAJOR.MINOR.PATCH`, release-please, o que cada número significa |
+| `CONTRIBUTING.md` | mensagens de commit (tipos, escopos, `!`), pull requests |
 
 Se uma mudança de código contrariar um desses documentos, atualize o documento na mesma alteração. Documentação divergente do código é pior do que documentação ausente.
 
@@ -210,7 +211,7 @@ Estas regras não são preferências de estilo. Quebrá-las é bug, e em alguns 
 ## Convenções
 
 * **Idioma:** código, nomes de tipo, propriedades e commits em inglês; documentação, mensagens ao usuário e rótulos da interface em português.
-* **Commits seguem Conventional Commits**, porque é deles que o release-please calcula a versão e escreve o CHANGELOG: `feat` sobe o MINOR, `fix` o PATCH, `!` o MAJOR. Número de versão não se edita à mão — sai do PR de release (`docs/versionamento.md`). O que não deve aparecer nas notas da release vai como `chore`.
+* **Commits seguem Conventional Commits**, porque é deles que o release-please calcula a versão e escreve o CHANGELOG: `feat` sobe o MINOR, `fix` o PATCH, `!` o MAJOR. Número de versão não se edita à mão — sai do PR de release (`docs/versionamento.md`). O que não deve aparecer nas notas da release vai como `chore`. Tipos, escopos e exemplos em `CONTRIBUTING.md`.
 * **Nomes do domínio** seguem o README: `Ticket`, `TicketComment`, `TicketHistory`, `Category`, `SlaPolicy`, `User`. Não invente sinônimos como `Call`, `Issue` ou `Request`.
 * **Enums** (`TicketStatus`, `TicketPriority`, `UserRole`, `TicketSource`) são persistidos como string, não como inteiro, para que o banco continue legível.
 * **Paginação e filtro** sempre no backend, com limite máximo de página.
