@@ -65,12 +65,12 @@ Na configuração do site: **Always On ligado**, health check em `/health`, `htt
 
 A ordem é a do compose de produção. A API não aplica migration sozinha fora de Development.
 
-1. Gerar as imagens da API e do SPA e enviá-las ao ACR, com a tag do commit.
+1. Gerar as imagens da API e do SPA com `--build-arg SOURCE_REVISION=<commit>` e enviá-las ao ACR com a tag do commit. Quando o commit é o de uma release (`vX.Y.Z`, ver `docs/versionamento.md`), a imagem leva também a tag da versão — só nesse caso, porque entre releases o `Directory.Build.props` continua dizendo a versão anterior.
 2. Rodar a imagem **da API** com `--migrate` contra o banco: `ConnectionStrings__OpsDesk` e `DataProtection__KeysPath` (qualquer pasta gravável) bastam. Na primeira instalação, `--setup` com `OpsDesk__Bootstrap__Email` e `OpsDesk__Bootstrap__Password` no lugar do `--migrate`. O agente que roda isso precisa alcançar o banco: uma regra de firewall temporária com o IP dele, removida ao fim.
 3. Trocar a imagem dos dois contêineres (API primeiro) e reiniciar a Web App.
-4. Esperar `/ready` responder 200. Ele reprova migration pendente e falta de dados de referência, com o que fazer no corpo da resposta.
+4. Esperar `/ready` responder 200 **e** `/api/version` devolver o commit publicado. O `/ready` reprova migration pendente e falta de dados de referência, com o que fazer no corpo da resposta; o commit confirma que quem responde já é a API nova, e não a antiga ainda de pé logo depois do restart.
 
-Rollback de imagem é rodar o pipeline de novo num commit anterior. Rollback de migration não existe: migration nova precisa ser compatível com a versão anterior da API durante a troca.
+Rollback de imagem é rodar o pipeline de novo num commit anterior, de preferência a tag da release anterior. Rollback de migration não existe: migration nova precisa ser compatível com a versão anterior da API durante a troca.
 
 ## 6. Pipeline no Azure DevOps
 
@@ -87,7 +87,7 @@ resources:
       ref: refs/heads/main
 ```
 
-Os jobs de build fazem `checkout: code`, e a tag das imagens é o commit deste repositório (`resources.repositories.code.version`), não o do repositório de deploy.
+Os jobs de build fazem `checkout: code`, e a tag das imagens é o commit deste repositório, lido com `git rev-parse HEAD` no checkout — não o do repositório de deploy (`Build.SourceVersion`), e não `resources.repositories.code.version`, que chega vazio para repositório do GitHub. Para publicar uma release, a versão do recurso `code` na execução é a tag: `refs/tags/vX.Y.Z`.
 
 O desenho tem dois motivos:
 
