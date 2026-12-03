@@ -16,5 +16,12 @@ public enum TicketHistoryAction
     Cancelled,
 
     /// <summary>Resolvido ou fechado de volta para atendimento.</summary>
-    Reopened
+    Reopened,
+
+    /// <summary>
+    /// A categoria foi escolhida pela classificação automática na abertura. Sem autor, e com
+    /// a palavra-chave que decidiu em <c>NewValue</c>; a categoria é a do próprio chamado
+    /// (<c>Ticket.AutoCategoryId</c>).
+    /// </summary>
+    CategoryClassified
 }

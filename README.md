@@ -483,9 +483,35 @@ Cada chamado deverá estar associado a uma categoria.
 
 Esta lista é o catálogo **inicial**: o seed a cria só quando não existe categoria nenhuma. Depois disso o catálogo é do administrador, pela tela da seção 13.10 — o seed não recria categoria renomeada nem reativa categoria desativada.
 
-Na versão 1, a categoria poderá ser selecionada pelo usuário na abertura do chamado.
+Na abertura pelo portal, a categoria é escolhida por quem abre, com a ajuda da seção 7.1. No chamado por e-mail, ninguém escolhe: vale a seção 7.1, e sem palavra-chave que decida, a categoria padrão da caixa monitorada.
 
-Em versões futuras, a categoria poderá ser sugerida automaticamente com base no texto do chamado.
+### 7.1 Classificação automática por palavras-chave
+
+Cada categoria tem uma **descrição** ("o que entra aqui") e uma lista de **palavras-chave**, as duas mantidas pelo administrador (seção 13.10). As palavras-chave fazem duas coisas:
+
+* **no chamado por e-mail, escolhem a categoria.** A categoria encontrada substitui a padrão da caixa, que fica para quando nada bate;
+* **na abertura pelo portal, sugerem.** Enquanto a pessoa escreve o título e a descrição, a tela mostra "Parece ser **Rede**", com um botão para usar. Quem decide é quem abre, e depois a triagem.
+
+Como a categoria é escolhida:
+
+* cada palavra-chave encontrada soma pontos para a sua categoria: **três no título, um na descrição**. Ganha a categoria com mais pontos;
+* **empate não decide nada**: o chamado fica na categoria padrão da caixa, e a triagem escolhe;
+* a comparação **ignora acento, maiúscula e pontuação**: "sem conexão" casa "Sem conexao!", e "wi-fi" casa "Wi Fi". A palavra precisa estar inteira, a não ser que termine em `*`: `impressora*` casa "impressoras". Expressões de mais de uma palavra valem: `cabo de rede`;
+* **só os primeiros 2.000 caracteres da descrição contam.** O fim de um e-mail costuma ser assinatura e mensagem citada, e uma palavra do rodapé da empresa decidiria a categoria de todo chamado;
+* só categorias **ativas** classificam;
+* a mesma palavra-chave **não pode estar em duas categorias**, contando as desativadas (409): ela empataria sempre, e a regra nunca agiria.
+
+O que a classificação **não** faz:
+
+* **não mexe na prioridade.** Prioridade nunca é inferida do texto: o chamado por e-mail recebe a prioridade padrão da caixa, e a triagem é da equipe;
+* **não age no chamado importado**, que mantém a categoria do arquivo;
+* **não aprende sozinha.** Ela faz só o que as palavras-chave mandam, como as regras de SPAM (docs/integracao-email.md, seção 4.6). Se uma categoria erra muito, quem corrige é o administrador, mudando as palavras-chave.
+
+**Rastro e acerto.** O chamado classificado guarda a categoria e a palavra-chave que decidiram (`AutoCategoryId`, `AutoCategoryKeyword`). O histórico ganha o evento "categoria definida automaticamente pela palavra-chave “wifi”", sem autor, porque quem decidiu foi a regra, e não o remetente. Se a equipe reclassifica o chamado depois, a categoria original continua registrada. A diferença entre as duas é o **acerto** que a tela de categorias mostra: quantos chamados foram classificados em cada categoria e quantos a equipe tirou de lá.
+
+**Tudo roda dentro do OpsDesk**, sem serviço externo. Mandar o texto do chamado a uma IA exigiria chave e contrato em cada instalação, e tiraria da empresa o conteúdo dos chamados. Uma classificação que aprenda com os chamados parecidos, ou que use IA, está em "Em aberto" (seção 18).
+
+O catálogo inicial do seed vem com palavras-chave de partida, que o administrador ajusta. A migration `AddCategoryKeywords` aplica as mesmas palavras às categorias iniciais de quem já tinha o catálogo, mas só às que ainda têm o nome original. Categoria renomeada já é do administrador.
 
 ---
 
@@ -721,7 +747,8 @@ Eventos que devem ser registrados:
 * resolução do chamado;
 * fechamento do chamado;
 * cancelamento do chamado;
-* reabertura do chamado.
+* reabertura do chamado;
+* categoria definida pela classificação automática (seção 7.1), sem autor e com a palavra-chave que decidiu.
 
 Cada item de histórico deve conter:
 
@@ -804,7 +831,7 @@ Campos:
 
 * título;
 * descrição;
-* categoria;
+* categoria — com a descrição da escolhida logo abaixo, e a sugestão da seção 7.1 enquanto se escreve;
 * prioridade;
 * solicitante — só para técnico e administrador, e só para abrir em nome de outra pessoa. O padrão é “eu mesmo”;
 * anexos — opcional.
@@ -812,6 +839,7 @@ Campos:
 Ações:
 
 * criar chamado;
+* usar a categoria sugerida;
 * cancelar.
 
 Após criar, o usuário deve ser redirecionado para a tela de detalhe do chamado.
@@ -967,16 +995,17 @@ Regras:
 
 ### 13.10 Administração de categorias
 
-Só administrador. Lista todas as categorias, ativas e desativadas, com busca por nome e filtro por situação, e quantos chamados cada uma tem, no total e em aberto.
+Só administrador. Lista todas as categorias, ativas e desativadas, com busca por nome e filtro por situação, e quantos chamados cada uma tem, no total e em aberto. Também mostra as palavras-chave de cada uma e o acerto da classificação automática: quantos chamados ela classificou ali e quantos a equipe reclassificou (seção 7.1).
 
-Ações: **criar**, **editar** nome e descrição, **desativar** e **reativar**. Não existe exclusão.
+Ações: **criar**, **editar** nome, descrição e palavras-chave, **desativar** e **reativar**. Não existe exclusão.
 
 Regras:
 
 * **categoria desativada sai dos seletores** — abertura e reclassificação a recusam —, e **os chamados que já estão nela continuam válidos**, exibindo o nome dela normalmente. É para isso que `IsActive` existe em vez de `DELETE`. No detalhe do chamado, o seletor de categoria mostra a atual marcada "(desativada)": dá para tirar o chamado dela, não para colocar outro;
 * **o nome é único sem diferenciar maiúsculas**, contando as desativadas. "VPN" e "vpn" no mesmo catálogo dividiriam o dashboard, que agrupa por nome;
 * **renomear não reescreve o histórico**: o histórico guarda o identificador da categoria, não o nome;
-* **a última categoria ativa não pode ser desativada** (409). Sem nenhuma, ninguém abre chamado e o `/ready` reprova a instalação.
+* **a última categoria ativa não pode ser desativada** (409). Sem nenhuma, ninguém abre chamado e o `/ready` reprova a instalação;
+* **palavra-chave de outra categoria é recusada** (409), sem diferenciar acento nem maiúscula. Repetidas na mesma categoria viram uma só.
 
 ### 13.11 Feriados
 
@@ -1171,6 +1200,7 @@ Campos:
 * Id;
 * Name;
 * Description;
+* Keywords — palavras-chave da classificação automática (seção 7.1);
 * IsActive;
 * CreatedAt;
 * UpdatedAt.
@@ -1652,6 +1682,17 @@ O caminho está preparado: é uma implementação nova de `IAttachmentStorage` (
 
 **Migration como etapa de deploy.** A API só aplica migration automaticamente em Development. Em qualquer outro ambiente o schema sobe como passo explícito, antes da aplicação nova subir — junto com o seed de dados de referência e o bootstrap do primeiro administrador, descritos em "Primeira execução" acima. No compose de produção, é o serviço `setup`.
 
+### Depois da 2.0
+
+**Entregue: classificação automática por palavras-chave.** Cada categoria tem descrição e palavras-chave. No chamado por e-mail, as palavras-chave escolhem a categoria; na abertura pelo portal, sugerem. A tela de categorias mostra o acerto (seção 7.1). É a primeira das quatro etapas combinadas para organizar a fila:
+
+1. classificação por palavras-chave, esta;
+2. tags livres, várias por chamado, só da equipe;
+3. sugestão pelos chamados parecidos;
+4. atribuição automática por categoria.
+
+A classificação veio antes da atribuição de propósito: atribuir "Rede para fulano" só acerta se a categoria estiver certa, e antes dela todo chamado por e-mail caía na categoria padrão da caixa.
+
 ### Em aberto
 
 O que ficou para depois, com o que precisa ser decidido antes:
@@ -1662,7 +1703,10 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Sincronização contínua com Freshdesk ou Freshservice | só faz sentido se as duas ferramentas forem conviver. Para migrar, a importação por arquivo resolve |
 | Importação do GLPI | a origem já existe no modelo; falta o mapeamento das colunas da exportação |
 | Leitura de caixa por IMAP | só se aparecer caixa fora do Microsoft 365 |
-| Atribuição automática | por categoria, por rodízio ou por carga — e o que fazer com quem está ausente |
+| Atribuição automática | por categoria, com rodízio como reserva (decidido); falta o que fazer com quem está ausente — férias e folga |
+| Tags livres | várias por chamado, criadas pela equipe na hora, com autocompletar e mescla pelo administrador. Decidido que só a equipe vê e aplica, como o comentário interno |
+| Sugestão pelos chamados parecidos | quando as palavras-chave não decidem, sugerir a categoria mais comum entre os chamados com título parecido, pelo índice de trigramas da busca. Falta decidir a semelhança mínima para valer no e-mail |
+| Classificação por IA | fora por ora: tem custo por chamado e manda o texto para fora da empresa, o que pesa em instalação de terceiros. Se voltar, entra como opção do administrador, com as palavras-chave como reserva (seção 7.1) |
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |
 | Base de conhecimento | artigos de solução escritos pela equipe e consultados pelo solicitante antes de abrir chamado. Falta decidir quem publica, se há artigo só para a equipe (a mesma fronteira do comentário interno) e se um chamado resolvido vira rascunho de artigo |
 | Gerador de assinatura de e-mail | trazer para o portal o gerador que hoje existe separado, reformulado: a assinatura sai dos dados da própria conta (nome, cargo) mais o que for da empresa. Falta decidir quem mantém o modelo — provavelmente o administrador, nas configurações — e se a pessoa pode editar o resultado |

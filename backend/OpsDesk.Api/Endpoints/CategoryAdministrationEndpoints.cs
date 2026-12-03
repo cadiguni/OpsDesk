@@ -30,7 +30,7 @@ public static class CategoryAdministrationEndpoints
 
         group.MapPut("/{id:guid}", Update)
             .ValidatingBody<SaveCategoryRequest>()
-            .WithSummary("Renomeia e troca a descrição.");
+            .WithSummary("Renomeia, troca a descrição e as palavras-chave.");
 
         group.MapPost("/{id:guid}/activation", ChangeActivation)
             .WithSummary("Desativa ou reativa. Desativada sai dos seletores; os chamados continuam.");
@@ -90,6 +90,11 @@ public static class CategoryAdministrationEndpoints
             detail: taken.Message,
             statusCode: StatusCodes.Status409Conflict,
             title: "Nome de categoria em uso"),
+
+        SaveCategoryResult.KeywordTaken keyword => TypedResults.Problem(
+            detail: keyword.Message,
+            statusCode: StatusCodes.Status409Conflict,
+            title: "Palavra-chave em uso"),
 
         SaveCategoryResult.LastActiveCategory last => TypedResults.Problem(
             detail: last.Message,

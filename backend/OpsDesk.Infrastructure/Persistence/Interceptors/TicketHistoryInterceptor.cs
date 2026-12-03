@@ -58,6 +58,19 @@ public class TicketHistoryInterceptor(ICurrentUser currentUser, IClock clock) : 
                 case EntityState.Added:
                     entries.Add(Entry(entry.Entity.Id, TicketHistoryAction.Created,
                         null, entry.Entity.Status.ToString(), author, now));
+
+                    // Sem autor: quem decidiu foi a regra, não o remetente em nome de quem o
+                    // processamento do e-mail age. A palavra-chave vai como texto, para a
+                    // equipe ver no histórico por que o chamado caiu nesta categoria.
+                    //
+                    // Um microssegundo depois da abertura — a precisão do timestamptz — para a
+                    // ordem do histórico não depender de desempate. O identificador não serve:
+                    // dentro do mesmo milissegundo, o resto do UUID v7 é aleatório.
+                    if (entry.Entity.AutoCategoryId is not null)
+                    {
+                        entries.Add(Entry(entry.Entity.Id, TicketHistoryAction.CategoryClassified,
+                            null, entry.Entity.AutoCategoryKeyword, null, now.AddMicroseconds(1)));
+                    }
                     break;
 
                 case EntityState.Modified:

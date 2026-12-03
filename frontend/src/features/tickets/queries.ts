@@ -61,6 +61,24 @@ export function useCategories() {
   })
 }
 
+/**
+ * Sugestão de categoria para a abertura. Os textos já chegam com debounce de quem chama;
+ * abaixo de quatro letras no título não há o que classificar.
+ */
+export function useCategorySuggestion(title: string, description: string) {
+  const enabled = title.trim().length >= 4
+
+  return useQuery({
+    queryKey: [...keys.categories, 'suggestion', title.trim(), description.trim()],
+    queryFn: () => ticketsApi.suggestCategory(title.trim(), description.trim()),
+    enabled,
+    staleTime: 60 * 1000,
+
+    // Enquanto a próxima sugestão carrega, a anterior continua na tela em vez de piscar.
+    placeholderData: (previous) => previous,
+  })
+}
+
 export function useCreateTicket() {
   const queryClient = useQueryClient()
 

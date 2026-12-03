@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using OpsDesk.Application.Abstractions;
 using OpsDesk.Application.Attachments;
 using OpsDesk.Application.Authorization;
+using OpsDesk.Application.Categories;
 using OpsDesk.Application.Notifications;
 using OpsDesk.Application.Settings;
 using OpsDesk.Application.Tickets;
@@ -27,6 +28,7 @@ public partial class InboundEmailProcessor(
     IOpsDeskDbContext db,
     IActorScope actor,
     TicketService tickets,
+    CategoryClassificationService classifier,
     TicketCommentService comments,
     AttachmentService attachments,
     IMailboxReader reader,
@@ -172,8 +174,14 @@ public partial class InboundEmailProcessor(
             ? configured
             : await FallbackCategoryAsync(cancellationToken);
 
+        // README, seção 7.1: as palavras-chave das categorias escolhem por cima da categoria
+        // padrão da caixa, que fica para quando nada bate. Só a categoria: a prioridade
+        // continua a padrão da caixa, e a triagem é da equipe.
+        var classification = await classifier.ClassifyAsync(title, body, cancellationToken);
+
         var ticket = await tickets.CreateFromEmailAsync(
-            requester.Id, title, Truncate(description, 20_000), category, email.EmailAccount.DefaultPriority, email.MessageId, cancellationToken)
+            requester.Id, title, Truncate(description, 20_000), category, email.EmailAccount.DefaultPriority, email.MessageId,
+            classification, cancellationToken)
             ?? throw new InvalidOperationException(
                 $"Não há política de SLA ativa para a prioridade {email.EmailAccount.DefaultPriority}.");
 

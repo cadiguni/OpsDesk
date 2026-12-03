@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using OpsDesk.Application.Abstractions;
 using OpsDesk.Application.Attachments;
 using OpsDesk.Application.Authorization;
+using OpsDesk.Application.Categories;
 using OpsDesk.Application.Common;
 using OpsDesk.Application.Sla;
 using OpsDesk.Domain.Entities;
@@ -25,6 +26,11 @@ public class TicketService(
     /// com o Message-ID como identificador externo — é por ele que o reprocessamento de uma
     /// mensagem descobre que o chamado já existe, em vez de abrir outro.
     /// </summary>
+    /// <param name="classification">
+    /// A categoria que as palavras-chave escolheram, quando escolheram. Substitui
+    /// <paramref name="categoryId"/>, que é a padrão da caixa, e fica registrada no chamado
+    /// e no histórico (README, seção 7.1).
+    /// </param>
     /// <returns>O chamado, ou nulo quando falta política de SLA para a prioridade.</returns>
     public async Task<Ticket?> CreateFromEmailAsync(
         Guid requesterId,
@@ -33,6 +39,7 @@ public class TicketService(
         Guid categoryId,
         TicketPriority priority,
         string? externalId,
+        CategoryClassification? classification = null,
         CancellationToken cancellationToken = default)
     {
         var policy = await db.SlaPolicies
@@ -50,7 +57,9 @@ public class TicketService(
         {
             Title = title,
             Description = description,
-            CategoryId = categoryId,
+            CategoryId = classification?.CategoryId ?? categoryId,
+            AutoCategoryId = classification?.CategoryId,
+            AutoCategoryKeyword = classification?.Keyword,
             Priority = priority,
             RequesterId = requesterId,
             Status = TicketStatus.Open,
@@ -245,6 +254,11 @@ public class TicketService(
             .Where(h => h.TicketId == ticketId)
             .VisibleTo(viewer)
             .OrderBy(h => h.CreatedAt)
+
+            // Só para a ordem ser estável entre duas leituras quando dois eventos têm o mesmo
+            // instante. Não é a ordem de gravação: dentro do mesmo milissegundo, o UUID v7 é
+            // aleatório. Evento que precisa vir depois de outro grava o instante depois dele.
+            .ThenBy(h => h.Id)
             .Select(h => new TicketHistoryItem(
                 h.Id,
                 h.Action,

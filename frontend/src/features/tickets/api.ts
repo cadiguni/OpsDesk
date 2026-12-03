@@ -2,6 +2,7 @@ import { api } from '@/lib/api'
 import type {
   Attachment,
   CategoryOption,
+  CategorySuggestion,
   DashboardPeriod,
   DashboardSummary,
   PagedResult,
@@ -57,6 +58,22 @@ export async function listCategories(includeInactive = false): Promise<CategoryO
   })
 
   return data
+}
+
+/**
+ * Sugestão de categoria para o título e a descrição. `null` quando nenhuma palavra-chave
+ * decide (204). POST porque o texto do chamado não deve ir para a URL.
+ */
+export async function suggestCategory(
+  title: string,
+  description: string,
+): Promise<CategorySuggestion | null> {
+  const response = await api.post<CategorySuggestion | ''>('/api/categories/suggestion', {
+    title,
+    description,
+  })
+
+  return response.status === 204 || !response.data ? null : response.data
 }
 
 export async function listComments(ticketId: string): Promise<TicketComment[]> {

@@ -1,6 +1,7 @@
 using OpsDesk.Api.Authorization;
 using OpsDesk.Api.Validation;
 using OpsDesk.Application.Abstractions;
+using OpsDesk.Application.Categories;
 using OpsDesk.Application.Common;
 using OpsDesk.Application.Tickets;
 using OpsDesk.Application.Users;
@@ -66,6 +67,14 @@ public static class TicketEndpoints
             .RequireAuthorization()
             .WithTags("Categorias")
             .WithSummary("Categorias ativas, para os seletores da interface.");
+
+        // POST e não GET: título e descrição de chamado não vão para a URL, que fica em log
+        // de proxy e no histórico do navegador.
+        routes.MapPost("/api/categories/suggestion", SuggestCategory)
+            .RequireAuthorization()
+            .ValidatingBody<CategorySuggestionRequest>()
+            .WithTags("Categorias")
+            .WithSummary("Categoria sugerida pelas palavras-chave para o título e a descrição; 204 quando nenhuma decide.");
 
         routes.MapGet("/api/users", ListUsers)
             .RequireAuthorization(AuthorizationPolicies.Staff)
@@ -358,4 +367,16 @@ public static class TicketEndpoints
         // Solicitante pedindo as desativadas recebe as ativas: ele só usa a lista para abrir
         // chamado, e categoria desativada não serve para isso.
         TypedResults.Ok(await tickets.ListCategoriesAsync(includeInactive && currentUser.Viewer.IsStaff, cancellationToken));
+
+    /// <summary>
+    /// A sugestão da abertura pelo portal (README, seção 7.1). Só sugere: quem escolhe é
+    /// quem abre, e depois a triagem. Nada é gravado.
+    /// </summary>
+    private static async Task<IResult> SuggestCategory(
+        CategorySuggestionRequest request,
+        CategoryClassificationService classifier,
+        CancellationToken cancellationToken) =>
+        await classifier.ClassifyAsync(request.Title, request.Description, cancellationToken) is { } suggestion
+            ? TypedResults.Ok(suggestion)
+            : TypedResults.NoContent();
 }

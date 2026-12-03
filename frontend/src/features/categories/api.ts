@@ -6,11 +6,19 @@ export type ManagedCategory = {
   id: string
   name: string
   description: string | null
+  /** Classificam o chamado por e-mail e geram a sugestão na abertura (README, seção 7.1). */
+  keywords: string[]
   isActive: boolean
   createdAt: string
   /** Chamados não terminais na categoria. */
   openTickets: number
   totalTickets: number
+  classification: {
+    /** Chamados que a classificação automática pôs nesta categoria. */
+    classified: number
+    /** Desses, quantos a equipe tirou daqui depois. */
+    reclassified: number
+  }
 }
 
 export type ManagedCategoryQuery = {
@@ -19,9 +27,11 @@ export type ManagedCategoryQuery = {
   page?: number
 }
 
+/** O corpo inteiro: palavras-chave ausentes valem como nenhuma. */
 export type SaveCategoryInput = {
   name: string
   description?: string
+  keywords: string[]
 }
 
 export async function listManagedCategories(
