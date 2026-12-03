@@ -2,6 +2,13 @@
 
 Mudanças de cada versão do OpsDesk. A partir da 2.1.0, as entradas novas são geradas pelo release-please a partir dos commits (ver [docs/versionamento.md](docs/versionamento.md)); as anteriores foram resumidas do roadmap do README.
 
+## [2.5.0](https://github.com/cadiguni/OpsDesk/compare/v2.4.0...v2.5.0) (2026-12-03)
+
+
+### Novidades
+
+* **tickets:** assign new tickets automatically by category with rotation, and staff absence ([#10](https://github.com/cadiguni/OpsDesk/issues/10)) ([525083e](https://github.com/cadiguni/OpsDesk/commit/525083ed4513e1a6c26cf2092a8ce0816867761e))
+
 ## [2.4.0](https://github.com/cadiguni/OpsDesk/compare/v2.3.0...v2.4.0) (2026-12-03)
 
 
