@@ -513,6 +513,19 @@ O que a classificação **não** faz:
 
 O catálogo inicial do seed vem com palavras-chave de partida, que o administrador ajusta. A migration `AddCategoryKeywords` aplica as mesmas palavras às categorias iniciais de quem já tinha o catálogo, mas só às que ainda têm o nome original. Categoria renomeada já é do administrador.
 
+### 7.2 Tags
+
+Categoria é uma só por chamado e vem de um catálogo fechado. Tag é o contrário: **várias por chamado, criadas pela equipe na hora**, para marcar o que a categoria não diz — "usuário recorrente", "aguardando fornecedor", "impressora 3º andar".
+
+Regras:
+
+* **só a equipe vê e aplica tag.** É a mesma fronteira do comentário interno: o solicitante não recebe tag na lista nem no detalhe, não vê os eventos de tag no histórico, e o filtro por tag é ignorado na consulta dele. As rotas de tag respondem 403 para ele;
+* **tag nova nasce digitando**, no detalhe do chamado. O autocompletar mostra as existentes, das mais usadas para as menos, para que a equipe reaproveite;
+* **o nome é único ignorando maiúscula, acento e pontuação**, com a mesma normalização das palavras-chave (seção 7.1): "Usuário recorrente" e "usuario RECORRENTE" são a mesma tag, e fica a grafia de quem a criou. Plural não é juntado: "impressora" e "impressoras" são duas, e o administrador as mescla (seção 13.17);
+* **até 40 caracteres por tag e 20 tags por chamado** (409 acima disso). Pôr de novo uma tag que o chamado já tem não faz nada;
+* **pôr e tirar entram no histórico**, com o autor e o nome da tag (seção 12), e **não notificam ninguém**;
+* **a lista de chamados filtra por tag**, e o filtro fica na URL (`/chamados?tag=vpn`). As tags aparecem no cartão como atalho para esse filtro.
+
 ---
 
 ## 8. Regras de SLA
@@ -748,7 +761,8 @@ Eventos que devem ser registrados:
 * fechamento do chamado;
 * cancelamento do chamado;
 * reabertura do chamado;
-* categoria definida pela classificação automática (seção 7.1), sem autor e com a palavra-chave que decidiu.
+* categoria definida pela classificação automática (seção 7.1), sem autor e com a palavra-chave que decidiu;
+* tag posta ou tirada (seção 7.2), com o nome da tag. Só a equipe vê esses eventos.
 
 Cada item de histórico deve conter:
 
@@ -880,6 +894,7 @@ Ações para técnico:
 * alterar status;
 * adicionar comentário público;
 * adicionar comentário interno;
+* pôr e tirar tags (seção 7.2), num cartão que só a equipe vê;
 * marcar como resolvido.
 
 Ações para administrador:
@@ -1109,6 +1124,18 @@ Regras:
 * **a trilha da conta guarda o nome do cargo da época**, e não o identificador: renomear depois não reescreve o passado.
 
 O catálogo inicial — Tech Lead, Analista, Assistente, Estagiário e Aprendiz — vem da migration `AddJobTitles`, e não do seed, porque o deploy de produção roda só `--migrate`. Depois disso o catálogo é do administrador, e nenhuma etapa o recria.
+
+### 13.17 Administração de tags
+
+Só administrador, em `/tags`. A equipe cria as tags no chamado (seção 7.2); esta tela arruma o catálogo depois. Lista as tags com quantos chamados têm cada uma, e quantos deles ainda estão em aberto.
+
+Ações:
+
+* **renomear.** Nome que já é de outra tag é recusado (409): juntar duas é mesclar. Mudar só a grafia da própria tag — "vpn" para "VPN" — é permitido;
+* **mesclar** uma tag em outra. Os chamados da primeira passam para a segunda, sem repetir onde já estavam as duas, e a primeira deixa de existir;
+* **excluir.** A tag sai de todos os chamados.
+
+Nenhuma das três reescreve o histórico dos chamados: o evento guarda o nome da tag da época, como a trilha da conta guarda o nome do cargo. E nenhuma gera evento novo nos chamados — é mudança de catálogo, e não de chamado.
 
 ---
 
@@ -1349,6 +1376,8 @@ Existem para sustentar uma funcionalidade e não aparecem como tela própria:
 | `EmailSettings` | configuração do envio pelo Graph, com o secret cifrado |
 | `SettingsAuditEntry` | quem mudou qual configuração, e quando |
 | `SlaAlert` | alerta de SLA já dado, com o prazo na chave |
+| `Tag` | tag livre, com o nome normalizado único (seção 7.2) |
+| `TicketTag` | vínculo entre chamado e tag, com quem pôs e quando |
 
 ---
 
@@ -1385,6 +1414,7 @@ Pode acessar:
 * chamados sem responsável;
 * chamados atribuídos a ele, pelo filtro "Meus chamados";
 * comentários internos;
+* tags dos chamados: ver, pôr e tirar (seção 7.2);
 * histórico dos chamados que pode atender;
 * e-mails recebidos e caixa de SPAM, sem excluir mensagem.
 
@@ -1409,6 +1439,7 @@ Pode acessar:
 * visão geral da operação;
 * administração de usuários: cadastro, perfil, desativação e redefinição de senha, exceto na própria conta (seção 13.9);
 * administração de categorias: criar, editar, desativar e reativar (seção 13.10);
+* administração de tags: renomear, mesclar e excluir (seção 13.17);
 * administração de feriados (seção 13.11);
 * configurações gerais e de e-mail (seção 13.12);
 * importação de chamados (seção 13.14);
@@ -1684,10 +1715,14 @@ O caminho está preparado: é uma implementação nova de `IAttachmentStorage` (
 
 ### Depois da 2.0
 
-**Entregue: classificação automática por palavras-chave.** Cada categoria tem descrição e palavras-chave. No chamado por e-mail, as palavras-chave escolhem a categoria; na abertura pelo portal, sugerem. A tela de categorias mostra o acerto (seção 7.1). É a primeira das quatro etapas combinadas para organizar a fila:
+**Entregue: classificação automática por palavras-chave.** Cada categoria tem descrição e palavras-chave. No chamado por e-mail, as palavras-chave escolhem a categoria; na abertura pelo portal, sugerem. A tela de categorias mostra o acerto (seção 7.1).
 
-1. classificação por palavras-chave, esta;
-2. tags livres, várias por chamado, só da equipe;
+**Entregue: tags livres.** Várias por chamado, criadas pela equipe no detalhe com autocompletar, só a equipe vê. Filtro por tag na lista, eventos no histórico, e renomear, mesclar e excluir em `/tags` (seções 7.2 e 13.17).
+
+São as duas primeiras das quatro etapas combinadas para organizar a fila:
+
+1. classificação por palavras-chave;
+2. tags livres;
 3. sugestão pelos chamados parecidos;
 4. atribuição automática por categoria.
 
@@ -1704,7 +1739,6 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Importação do GLPI | a origem já existe no modelo; falta o mapeamento das colunas da exportação |
 | Leitura de caixa por IMAP | só se aparecer caixa fora do Microsoft 365 |
 | Atribuição automática | por categoria, com rodízio como reserva (decidido); falta o que fazer com quem está ausente — férias e folga |
-| Tags livres | várias por chamado, criadas pela equipe na hora, com autocompletar e mescla pelo administrador. Decidido que só a equipe vê e aplica, como o comentário interno |
 | Sugestão pelos chamados parecidos | quando as palavras-chave não decidem, sugerir a categoria mais comum entre os chamados com título parecido, pelo índice de trigramas da busca. Falta decidir a semelhança mínima para valer no e-mail |
 | Classificação por IA | fora por ora: tem custo por chamado e manda o texto para fora da empresa, o que pesa em instalação de terceiros. Se voltar, entra como opção do administrador, com as palavras-chave como reserva (seção 7.1) |
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |

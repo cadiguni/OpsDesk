@@ -96,6 +96,23 @@ public class TicketHistoryInterceptor(ICurrentUser currentUser, IClock clock) : 
             entries.Add(Entry(entry.Entity.TicketId, action, null, null, author, now));
         }
 
+        // Tag posta ou tirada. O nome vai como texto, o daquele momento: "pôs a tag vpn" foi o
+        // que aconteceu, mesmo que a tag mude de nome depois. Renomear, mesclar e excluir na
+        // administração são operações de catálogo, em lote, e não passam por aqui.
+        foreach (var entry in context.ChangeTracker.Entries<TicketTag>().ToList())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Deleted))
+            {
+                continue;
+            }
+
+            var name = entry.Entity.Tag?.Name ?? context.Set<Tag>().Find(entry.Entity.TagId)?.Name;
+
+            entries.Add(entry.State == EntityState.Added
+                ? Entry(entry.Entity.TicketId, TicketHistoryAction.TagAdded, null, name, author, now)
+                : Entry(entry.Entity.TicketId, TicketHistoryAction.TagRemoved, name, null, author, now));
+        }
+
         if (entries.Count > 0)
         {
             context.Set<TicketHistory>().AddRange(entries);

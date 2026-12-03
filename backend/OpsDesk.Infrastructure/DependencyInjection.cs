@@ -20,6 +20,7 @@ using OpsDesk.Application.Inbound;
 using OpsDesk.Application.Notifications;
 using OpsDesk.Application.Settings;
 using OpsDesk.Application.Sla;
+using OpsDesk.Application.Tags;
 using OpsDesk.Application.Tickets;
 using OpsDesk.Application.Users;
 using OpsDesk.Domain.Entities;
@@ -139,6 +140,8 @@ public static class DependencyInjection
         services.AddScoped<UserAdministrationService>();
         services.AddScoped<CategoryAdministrationService>();
         services.AddScoped<CategoryClassificationService>();
+        services.AddScoped<TagService>();
+        services.AddScoped<TagAdministrationService>();
         services.AddScoped<JobTitleAdministrationService>();
         services.AddScoped<AttachmentService>();
         services.AddScoped<NotificationService>();

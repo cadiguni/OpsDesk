@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlarmClock, Search, UserRound, UserX, X } from 'lucide-react'
+import { AlarmClock, Search, Tag, UserRound, UserX, X } from 'lucide-react'
 
 import { Pagination } from '@/components/pagination'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -16,6 +16,7 @@ import {
   type TicketStatus,
 } from '@/domain/enums'
 import { useSession } from '@/features/auth/session-context'
+import { useTagSearch } from '@/features/tags/queries'
 import { BulkStatusBar } from '@/features/tickets/bulk-status-bar'
 import { useFilterCategories, useStaff, useTickets } from '@/features/tickets/queries'
 import { TicketCard, TicketCardSkeleton } from '@/features/tickets/ticket-card'
@@ -23,6 +24,7 @@ import type { TicketSort } from '@/features/tickets/types'
 import { errorMessage } from '@/lib/api'
 import { formatDate, nextDay, startOfDayInSaoPaulo } from '@/lib/format'
 import { pageSizeOptions } from '@/lib/pagination'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { cn } from '@/lib/utils'
 
 /** Valor de `status` na URL para "Todos" escolhido de propósito. */
@@ -58,6 +60,9 @@ export function TicketList() {
   const priority = params.getAll('priority') as TicketPriority[]
   const categoryId = params.get('categoryId') ?? undefined
   const search = params.get('search') ?? ''
+
+  // Tag é da equipe: para o solicitante o parâmetro nem vai à API (o servidor o ignoraria).
+  const tag = isStaff ? (params.get('tag') ?? '') : ''
 
   // Para a equipe, a lista abre na fila de trabalho — os chamados em aberto —, e não no
   // arquivo inteiro. O padrão vale só sem status na URL e sem busca: quem procura um
@@ -110,6 +115,7 @@ export function TicketList() {
     unassigned: unassigned || undefined,
     overdue: overdue || undefined,
     search: search || undefined,
+    tag: tag || undefined,
     createdFrom: from ? startOfDayInSaoPaulo(from) : undefined,
     createdBefore: to ? startOfDayInSaoPaulo(nextDay(to)) : undefined,
     sort,
@@ -207,6 +213,7 @@ export function TicketList() {
         ]
       : []),
     ...(search ? [{ key: 'search', label: `"${search}"`, clear: () => update({ search: null }) }] : []),
+    ...(tag ? [{ key: 'tag', label: `Tag: ${tag}`, clear: () => update({ tag: null }) }] : []),
     ...(mine ? [{ key: 'mine', label: 'Meus chamados', clear: () => update({ mine: null }) }] : []),
     ...(assignedTechnicianId
       ? [
@@ -346,6 +353,8 @@ export function TicketList() {
               </Select>
             </label>
           )}
+
+          {isStaff && <TagFilter value={tag} onChange={(value) => update({ tag: value })} />}
 
           <label className="grid gap-1.5 text-xs font-medium">
             Aberto de
@@ -540,6 +549,57 @@ export function TicketList() {
         />
       )}
     </div>
+  )
+}
+
+/**
+ * Filtro por tag, com as tags existentes como sugestão. Campo de texto e não select: a
+ * lista de tags cresce sem limite, e a busca do servidor já compara sem caixa nem acento.
+ * Aplica ao confirmar ou ao sair do campo, como a busca, para não filtrar a cada letra.
+ */
+function TagFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [draft, setDraft] = useState(value)
+  const [previous, setPrevious] = useState(value)
+  const options = useTagSearch(useDebouncedValue(draft.trim(), 250), true)
+
+  // A URL mudou por fora (limpar filtros, clique numa tag do cartão): o campo acompanha.
+  if (previous !== value) {
+    setPrevious(value)
+    setDraft(value)
+  }
+
+  function apply() {
+    if (draft.trim() !== value) {
+      onChange(draft.trim())
+    }
+  }
+
+  return (
+    <form
+      className="grid gap-1.5 text-xs font-medium"
+      onSubmit={(event) => {
+        event.preventDefault()
+        apply()
+      }}
+    >
+      <label htmlFor="ticket-tag-filter" className="flex items-center gap-1">
+        <Tag aria-hidden className="size-3" /> Tag
+      </label>
+      <Input
+        id="ticket-tag-filter"
+        list="ticket-tag-options"
+        value={draft}
+        placeholder="Qualquer"
+        className="w-40"
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={apply}
+      />
+      <datalist id="ticket-tag-options">
+        {options.data?.map((option) => (
+          <option key={option.id} value={option.name} />
+        ))}
+      </datalist>
+    </form>
   )
 }
 

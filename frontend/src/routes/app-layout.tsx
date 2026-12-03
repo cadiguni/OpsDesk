@@ -1,5 +1,5 @@
 ﻿import { useRef, type MouseEvent, type ReactNode } from 'react'
-import { BriefcaseBusiness, CalendarDays, FileUp, Headphones, Inbox, KeyRound, LayoutDashboard, LogOut, Plus, Settings, Tags, Ticket, Users } from 'lucide-react'
+import { BriefcaseBusiness, CalendarDays, FileUp, Headphones, Inbox, KeyRound, LayoutDashboard, LogOut, Plus, Settings, Tag, Tags, Ticket, Users } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { ThemeSelect } from '@/components/theme-select'
@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { versionLabel } from '@/lib/version'
 
 /** Páginas da área de administração, para o título do cabeçalho. */
-const adminPrefixes = ['/usuarios', '/cargos', '/categorias', '/feriados', '/importacao', '/configuracoes']
+const adminPrefixes = ['/usuarios', '/cargos', '/categorias', '/tags', '/feriados', '/importacao', '/configuracoes']
 
 export function AppLayout() {
   const { user, signOut, role, isStaff } = useSession()
@@ -44,6 +44,7 @@ export function AppLayout() {
               <SidebarLink to="/usuarios" icon={<Users className="size-4" />}>Usuários</SidebarLink>
               <SidebarLink to="/cargos" icon={<BriefcaseBusiness className="size-4" />}>Cargos</SidebarLink>
               <SidebarLink to="/categorias" icon={<Tags className="size-4" />}>Categorias</SidebarLink>
+              <SidebarLink to="/tags" icon={<Tag className="size-4" />}>Tags</SidebarLink>
               <SidebarLink to="/feriados" icon={<CalendarDays className="size-4" />}>Feriados</SidebarLink>
               <SidebarLink to="/importacao" icon={<FileUp className="size-4" />}>Importação</SidebarLink>
               <SidebarLink to="/configuracoes" icon={<Settings className="size-4" />}>Configurações</SidebarLink>

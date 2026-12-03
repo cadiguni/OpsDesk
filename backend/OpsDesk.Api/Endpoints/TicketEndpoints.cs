@@ -150,6 +150,7 @@ public static class TicketEndpoints
         TicketSort sort = TicketSort.CreatedAtDescending,
         DateTimeOffset? createdFrom = null,
         DateTimeOffset? createdBefore = null,
+        string? tag = null,
         int? page = null,
         int? pageSize = null)
     {
@@ -160,7 +161,8 @@ public static class TicketEndpoints
             // honrado. Ver PageRequest.MaxPageSize.
             Page = new PageRequest(page, pageSize),
             CreatedFrom = createdFrom,
-            CreatedBefore = createdBefore
+            CreatedBefore = createdBefore,
+            Tag = tag
         };
 
         var result = await tickets.ListAsync(filter, currentUser.Viewer, cancellationToken);

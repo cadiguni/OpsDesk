@@ -23,5 +23,13 @@ public enum TicketHistoryAction
     /// a palavra-chave que decidiu em <c>NewValue</c>; a categoria é a do próprio chamado
     /// (<c>Ticket.AutoCategoryId</c>).
     /// </summary>
-    CategoryClassified
+    CategoryClassified,
+
+    /// <summary>
+    /// Tag posta ou tirada, com o nome dela naquele momento em <c>NewValue</c> ou
+    /// <c>PreviousValue</c>. Só a equipe vê estes eventos, como vê as tags.
+    /// </summary>
+    TagAdded,
+
+    TagRemoved
 }

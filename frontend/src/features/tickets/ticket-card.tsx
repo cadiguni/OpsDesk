@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleUser, Clock, Folder, History, UserRound } from 'lucide-react'
+import { CircleUser, Clock, Folder, History, Tag, UserRound } from 'lucide-react'
 
 import { TicketPriorityBadge, TicketStatusBadge } from '@/components/ticket-badges'
 import { slaMeasuredSources, type TicketPriority } from '@/domain/enums'
@@ -127,6 +127,25 @@ export function TicketCard({
             </Meta>
           )}
         </div>
+
+        {/* A lista só traz tags para a equipe; para o solicitante vem vazia. Cada tag é um
+            atalho para o filtro, acima do link esticado do cartão como o seletor. */}
+        {ticket.tags.length > 0 && (
+          <ul aria-label="Tags" className="relative z-10 flex flex-wrap gap-1.5">
+            {ticket.tags.map((tag) => (
+              <li key={tag.id}>
+                <Link
+                  to={`/chamados?tag=${encodeURIComponent(tag.name)}`}
+                  title={`Ver chamados com a tag ${tag.name}`}
+                  className="bg-muted text-muted-foreground hover:bg-accent hover:text-foreground inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs"
+                >
+                  <Tag aria-hidden className="size-3" />
+                  {tag.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {tracksSla && (
           <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-2.5 text-xs">

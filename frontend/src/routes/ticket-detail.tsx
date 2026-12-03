@@ -6,6 +6,8 @@ import { TicketPriorityBadge, TicketStatusBadge } from '@/components/ticket-badg
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { slaMeasuredSources, ticketSourceLabels } from '@/domain/enums'
+import { useSession } from '@/features/auth/session-context'
+import { TicketTags } from '@/features/tags/ticket-tags'
 import { describeHistoryEntry } from '@/features/tickets/history-label'
 import { useComments, useHistory, useTicket } from '@/features/tickets/queries'
 import { deadlineToneClasses, describeDeadline } from '@/features/tickets/sla-view'
@@ -30,6 +32,7 @@ import { cn } from '@/lib/utils'
 export function TicketDetail() {
   const { id } = useParams<{ id: string }>()
   const ticket = useTicket(id!)
+  const { isStaff } = useSession()
 
   if (ticket.isPending) {
     return <p className="text-muted-foreground text-sm">Carregando chamado…</p>
@@ -97,6 +100,8 @@ export function TicketDetail() {
           </Card>
 
           <TicketSla ticket={data} />
+
+          {isStaff && <TicketTags ticketId={data.id} />}
 
           <Card>
             <CardHeader>

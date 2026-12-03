@@ -1,4 +1,5 @@
 using OpsDesk.Domain.Entities;
+using OpsDesk.Domain.Enums;
 
 namespace OpsDesk.Application.Authorization;
 
@@ -66,12 +67,21 @@ public static class TicketQueryExtensions
                     ? a.UploadedById == viewer.UserId
                     : !a.IsInternal && a.Ticket!.RequesterId == viewer.UserId);
 
-    /// <summary>Histórico segue a visibilidade do chamado a que pertence.</summary>
+    /// <summary>
+    /// Histórico segue a visibilidade do chamado a que pertence — menos os eventos de tag,
+    /// que são da equipe como as próprias tags (README, seção 7.2). O nome da tag está no
+    /// evento, e uma tag como "usuário recorrente" não pode chegar ao solicitante por aqui.
+    /// </summary>
     public static IQueryable<TicketHistory> VisibleTo(
         this IQueryable<TicketHistory> history, TicketViewer viewer) =>
         viewer.IsStaff
             ? history
-            : history.Where(h => h.Ticket.RequesterId == viewer.UserId);
+            : history.Where(h => h.Ticket.RequesterId == viewer.UserId
+                                 && !StaffOnlyHistory.Contains(h.Action));
+
+    /// <summary>Eventos de histórico que só a equipe vê.</summary>
+    public static readonly TicketHistoryAction[] StaffOnlyHistory =
+        [TicketHistoryAction.TagAdded, TicketHistoryAction.TagRemoved];
 
     /// <summary>
     /// Comentários de um chamado já filtrados por visibilidade. Atalho para o caso mais

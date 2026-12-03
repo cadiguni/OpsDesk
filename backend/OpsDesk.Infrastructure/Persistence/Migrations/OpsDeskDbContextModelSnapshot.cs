@@ -861,6 +861,43 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                     b.ToTable("system_settings", (string)null);
                 });
 
+            modelBuilder.Entity("OpsDesk.Domain.Entities.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("normalized_name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tags");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tags_normalized_name");
+
+                    b.ToTable("tags", (string)null);
+                });
+
             modelBuilder.Entity("OpsDesk.Domain.Entities.Ticket", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1164,6 +1201,36 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_ticket_history_ticket_id_created_at");
 
                     b.ToTable("ticket_history", (string)null);
+                });
+
+            modelBuilder.Entity("OpsDesk.Domain.Entities.TicketTag", b =>
+                {
+                    b.Property<Guid>("TicketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_id");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tag_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("added_at");
+
+                    b.Property<Guid?>("AddedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("added_by_id");
+
+                    b.HasKey("TicketId", "TagId")
+                        .HasName("pk_ticket_tags");
+
+                    b.HasIndex("AddedById")
+                        .HasDatabaseName("ix_ticket_tags_added_by_id");
+
+                    b.HasIndex("TagId")
+                        .HasDatabaseName("ix_ticket_tags_tag_id");
+
+                    b.ToTable("ticket_tags", (string)null);
                 });
 
             modelBuilder.Entity("OpsDesk.Domain.Entities.User", b =>
@@ -1531,6 +1598,33 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("OpsDesk.Domain.Entities.TicketTag", b =>
+                {
+                    b.HasOne("OpsDesk.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("AddedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ticket_tags_users_added_by_id");
+
+                    b.HasOne("OpsDesk.Domain.Entities.Tag", "Tag")
+                        .WithMany("Tickets")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ticket_tags_tags_tag_id");
+
+                    b.HasOne("OpsDesk.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("Tags")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ticket_tags_tickets_ticket_id");
+
+                    b.Navigation("Tag");
+
+                    b.Navigation("Ticket");
+                });
+
             modelBuilder.Entity("OpsDesk.Domain.Entities.User", b =>
                 {
                     b.HasOne("OpsDesk.Domain.Entities.JobTitle", "JobTitle")
@@ -1570,6 +1664,11 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                     b.Navigation("Users");
                 });
 
+            modelBuilder.Entity("OpsDesk.Domain.Entities.Tag", b =>
+                {
+                    b.Navigation("Tickets");
+                });
+
             modelBuilder.Entity("OpsDesk.Domain.Entities.Ticket", b =>
                 {
                     b.Navigation("Attachments");
@@ -1577,6 +1676,8 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("History");
+
+                    b.Navigation("Tags");
                 });
 
             modelBuilder.Entity("OpsDesk.Domain.Entities.TicketComment", b =>

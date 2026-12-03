@@ -5,6 +5,7 @@ using OpsDesk.Application.Authorization;
 using OpsDesk.Application.Categories;
 using OpsDesk.Application.Common;
 using OpsDesk.Application.Sla;
+using OpsDesk.Application.Tags;
 using OpsDesk.Domain.Entities;
 using OpsDesk.Domain.Enums;
 using OpsDesk.Domain.Tickets;
@@ -19,7 +20,12 @@ namespace OpsDesk.Application.Tickets;
 /// então não existe caminho em que um filtro esquecido exponha chamado de terceiro.
 /// </summary>
 public class TicketService(
-    IOpsDeskDbContext db, SlaClock sla, IClock clock, AttachmentService attachments, ReopenPolicy reopening)
+    IOpsDeskDbContext db,
+    SlaClock sla,
+    IClock clock,
+    AttachmentService attachments,
+    ReopenPolicy reopening,
+    TagService tagService)
 {
     /// <summary>
     /// Chamado aberto por e-mail (docs/integracao-email.md, seção 4.7). Origem <c>Email</c>,
@@ -170,13 +176,21 @@ public class TicketService(
         return new CreateTicketResult.Created(detail!);
     }
 
-    public Task<PagedResult<TicketListItem>> ListAsync(
+    public async Task<PagedResult<TicketListItem>> ListAsync(
         TicketFilter filter, TicketViewer viewer, CancellationToken cancellationToken = default)
     {
-        var query = db.Tickets
+        var tickets = db.Tickets
             .AsNoTracking()
             .VisibleTo(viewer)
-            .ApplyFilter(filter, clock.UtcNow)
+            .ApplyFilter(filter, clock.UtcNow);
+
+        // Tag é da equipe (README, seção 7.2): para o solicitante o filtro não existe.
+        if (viewer.IsStaff && TagName.Normalize(filter.Tag) is { Length: > 0 } tag)
+        {
+            tickets = tickets.Where(t => t.Tags.Any(tt => tt.Tag.NormalizedName == tag));
+        }
+
+        var query = tickets
             .ApplySort(filter.Sort)
             .Select(t => new TicketListItem(
                 t.Id,
@@ -196,7 +210,21 @@ public class TicketService(
                 t.UpdatedAt,
                 t.Source));
 
-        return query.ToPagedResultAsync(filter.Page, cancellationToken);
+        var page = await query.ToPagedResultAsync(filter.Page, cancellationToken);
+
+        if (!viewer.IsStaff || page.Items.Count == 0)
+        {
+            return page;
+        }
+
+        // As tags da página numa consulta só, depois da paginação: juntá-las na projeção
+        // multiplicaria as linhas antes do LIMIT.
+        var tags = await tagService.OfTicketsAsync([.. page.Items.Select(i => i.Id)], cancellationToken);
+
+        return page with
+        {
+            Items = [.. page.Items.Select(i => tags.TryGetValue(i.Id, out var own) ? i with { Tags = own } : i)]
+        };
     }
 
     /// <summary>

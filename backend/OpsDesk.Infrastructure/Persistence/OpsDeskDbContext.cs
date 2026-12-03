@@ -18,6 +18,10 @@ public class OpsDeskDbContext(DbContextOptions<OpsDeskDbContext> options)
 
     public DbSet<JobTitle> JobTitles => Set<JobTitle>();
 
+    public DbSet<Tag> Tags => Set<Tag>();
+
+    public DbSet<TicketTag> TicketTags => Set<TicketTag>();
+
     public DbSet<TicketComment> TicketComments => Set<TicketComment>();
 
     public DbSet<TicketAttachment> TicketAttachments => Set<TicketAttachment>();
@@ -51,6 +55,9 @@ public class OpsDeskDbContext(DbContextOptions<OpsDeskDbContext> options)
     public DbSet<InboundEmail> InboundEmails => Set<InboundEmail>();
 
     public DbSet<SpamRule> SpamRules => Set<SpamRule>();
+
+    public Task<int> ExecuteSqlAsync(FormattableString sql, CancellationToken cancellationToken = default) =>
+        Database.ExecuteSqlInterpolatedAsync(sql, cancellationToken);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
