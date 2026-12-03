@@ -205,6 +205,7 @@ function listItem(id: string, code: string, overrides: Partial<TicketListItem> =
     priority: 'Medium',
     categoryName: 'VPN',
     requesterName: 'Ana Usuária',
+    assignedTechnicianId: null,
     assignedTechnicianName: null,
     createdAt: '2026-09-10T12:00:00Z',
     slaResponseDueAt: '2026-09-10T20:00:00Z',
@@ -279,5 +280,124 @@ describe('mudança de status em lote', () => {
 
     expect(screen.queryByText(/selecionado/)).not.toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Selecionar OPS-000002' })).not.toBeChecked()
+  })
+})
+
+describe('responsável direto no cartão', () => {
+  beforeEach(() => {
+    vi.mocked(ticketsApi.listStaff).mockResolvedValue([
+      { id: userOf('Technician').id, name: userOf('Technician').name, role: 'Technician' },
+      { id: 'tech-2', name: 'Bruno Técnico', role: 'Technician' },
+    ])
+    vi.mocked(ticketsApi.listTickets).mockResolvedValue({
+      items: [
+        listItem('t1', 'OPS-000001'),
+        listItem('t2', 'OPS-000002', { assignedTechnicianId: 'tech-2', assignedTechnicianName: 'Bruno Técnico' }),
+      ],
+      page: 1,
+      pageSize: 25,
+      totalCount: 2,
+      totalPages: 1,
+      hasNextPage: false,
+    })
+    vi.mocked(ticketsApi.assign).mockReset()
+    vi.mocked(ticketsApi.assign).mockResolvedValue({} as never)
+  })
+
+  it('a equipe assume o chamado sem abrir o detalhe', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<TicketList />, { route: '/chamados' })
+
+    const select = await screen.findByRole('combobox', { name: 'Responsável por OPS-000001' })
+    expect(select).toHaveValue('')
+
+    await screen.findAllByRole('option', { name: `Eu (${userOf('Technician').name})` })
+    await user.selectOptions(select, userOf('Technician').id)
+
+    expect(ticketsApi.assign).toHaveBeenCalledWith('t1', userOf('Technician').id)
+  })
+
+  it('encaminha para outra pessoa e devolve para a fila', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(<TicketList />, { route: '/chamados' })
+
+    const assigned = await screen.findByRole('combobox', { name: 'Responsável por OPS-000002' })
+    await waitFor(() => expect(assigned).toHaveValue('tech-2'))
+
+    await user.selectOptions(assigned, '')
+    expect(ticketsApi.assign).toHaveBeenCalledWith('t2', null)
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Responsável por OPS-000001' }), 'tech-2')
+    expect(ticketsApi.assign).toHaveBeenCalledWith('t1', 'tech-2')
+  })
+
+  it('o solicitante vê o responsável só como texto', async () => {
+    renderWithProviders(<TicketList />, { role: 'Requester', route: '/chamados' })
+
+    expect(await screen.findByText('Chamado OPS-000001')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: /Responsável por/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Sem responsável')).toBeInTheDocument()
+    expect(ticketsApi.listStaff).not.toHaveBeenCalled()
+  })
+})
+
+describe('ordenação e página vindas da URL', () => {
+  it('ordenação desconhecida cai em "mais recentes" em vez de quebrar a lista', async () => {
+    renderWithProviders(<TicketList />, { route: '/chamados?sort=Bogus&page=abc' })
+
+    await waitFor(() => expect(ticketsApi.listTickets).toHaveBeenCalled())
+
+    expect(lastQuery()).toMatchObject({ sort: 'CreatedAtDescending', page: 1 })
+  })
+
+  it('"atualizados recentemente" mostra a data de atualização no cartão', async () => {
+    vi.mocked(ticketsApi.listTickets).mockResolvedValue({
+      items: [listItem('t1', 'OPS-000001', { updatedAt: '2026-09-12T15:30:00Z' })],
+      page: 1,
+      pageSize: 25,
+      totalCount: 1,
+      totalPages: 1,
+      hasNextPage: false,
+    })
+
+    renderWithProviders(<TicketList />, { route: '/chamados?sort=UpdatedAtDescending' })
+
+    expect(await screen.findByText(/Atualizado 12\/09\/2026/)).toBeInTheDocument()
+  })
+
+  it('entrar e sair da busca sem mudar o texto não volta para a primeira página', async () => {
+    const user = userEvent.setup()
+    vi.mocked(ticketsApi.listTickets).mockResolvedValue({
+      items: [],
+      page: 3,
+      pageSize: 25,
+      totalCount: 200,
+      totalPages: 8,
+      hasNextPage: true,
+    })
+
+    renderWithProviders(<TicketList />, { route: '/chamados?search=vpn&page=3' })
+
+    await user.click(await screen.findByRole('textbox', { name: 'Buscar chamados' }))
+    await user.tab()
+
+    expect(locationSearch().get('page')).toBe('3')
+  })
+
+  it('página que deixou de existir vai para a última', async () => {
+    vi.mocked(ticketsApi.listTickets).mockResolvedValue({
+      items: [],
+      page: 5,
+      pageSize: 25,
+      totalCount: 60,
+      totalPages: 3,
+      hasNextPage: false,
+    })
+
+    renderWithProviders(<TicketList />, { route: '/chamados?page=5' })
+
+    await waitFor(() => expect(locationSearch().get('page')).toBe('3'))
   })
 })

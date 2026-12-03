@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlarmClock, Search, UserRound, UserX, X } from 'lucide-react'
 
@@ -87,8 +87,16 @@ export function TicketList() {
   // fim como início do dia seguinte — acontece só na hora de chamar a API.
   const from = params.get('from') ?? ''
   const to = params.get('to') ?? ''
-  const sort = (params.get('sort') as TicketSort | null) ?? 'CreatedAtDescending'
-  const page = Number(params.get('page') ?? '1')
+  // Valor desconhecido na URL (link antigo, digitado à mão) cai no padrão: repassado, o
+  // binding do enum respondia 400 e a lista inteira virava mensagem de erro.
+  const requestedSort = params.get('sort')
+  const sort: TicketSort =
+    requestedSort !== null && requestedSort in sortLabels ? (requestedSort as TicketSort) : 'CreatedAtDescending'
+
+  // Mesma ideia para a página: `?page=abc` ia como `NaN` e `?page=0` pedia uma página que
+  // não existe.
+  const requestedPage = Number(params.get('page') ?? '1')
+  const page = Number.isInteger(requestedPage) && requestedPage >= 1 ? requestedPage : 1
 
   // Fora das opções oferecidas, vale o padrão; o servidor limitaria de qualquer forma.
   const requestedSize = Number(params.get('pageSize'))
@@ -127,26 +135,47 @@ export function TicketList() {
   }
 
   function update(changes: Record<string, string | string[] | null>) {
-    const next = new URLSearchParams(params)
+    // Atualização funcional, a partir da URL do momento, e não da capturada na
+    // renderização. Duas mudanças no mesmo gesto — o `blur` da busca seguido do clique num
+    // filtro — partiam da mesma URL antiga, e a segunda apagava a primeira.
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
 
-    for (const [key, value] of Object.entries(changes)) {
-      next.delete(key)
+        for (const [key, value] of Object.entries(changes)) {
+          next.delete(key)
 
-      if (Array.isArray(value)) {
-        value.forEach((item) => next.append(key, item))
-      } else if (value !== null && value !== '') {
-        next.set(key, value)
-      }
-    }
+          if (Array.isArray(value)) {
+            value.forEach((item) => next.append(key, item))
+          } else if (value !== null && value !== '') {
+            next.set(key, value)
+          }
+        }
 
-    // Qualquer mudança de filtro volta para a primeira página: manter a página 5 depois
-    // de filtrar mostraria uma lista vazia sem explicação.
-    if (!('page' in changes)) {
-      next.delete('page')
-    }
+        // Qualquer mudança de filtro volta para a primeira página: manter a página 5
+        // depois de filtrar mostraria uma lista vazia sem explicação.
+        if (!('page' in changes)) {
+          next.delete('page')
+        }
 
-    setParams(next, { replace: true })
+        return next
+      },
+      { replace: true },
+    )
   }
+
+  // Página que deixou de existir — o lote fechou a última página da fila, ou a contagem
+  // caiu enquanto a pessoa olhava — vai para a última que existe, em vez de mostrar
+  // "nenhum chamado encontrado" com chamados de sobra nas páginas anteriores.
+  const lastPage = tickets.data?.totalPages ?? 0
+  const pageGone = tickets.data !== undefined && !tickets.isPlaceholderData && page > 1 && page > lastPage
+  useEffect(() => {
+    if (pageGone) {
+      update({ page: lastPage > 1 ? String(lastPage) : null })
+    }
+    // `update` muda a cada renderização e não carrega estado próprio.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageGone, lastPage])
 
   /** Status é multisseleção: a fila de trabalho raramente é um status só. */
   function toggleStatus(value: TicketStatus) {
@@ -246,7 +275,13 @@ export function TicketList() {
               placeholder="Buscar por código, título ou descrição"
               aria-label="Buscar chamados"
               className="pl-9"
-              onBlur={(event) => update({ search: event.target.value })}
+              onBlur={(event) => {
+                // Só quando o texto mudou: sem esta conferência, entrar e sair do campo
+                // contava como filtrar e mandava a pessoa de volta à primeira página.
+                if (event.target.value.trim() !== search.trim()) {
+                  update({ search: event.target.value })
+                }
+              }}
             />
           </form>
 
@@ -471,11 +506,21 @@ export function TicketList() {
                   onChange={() => toggleSelected(ticket.id)}
                 />
                 <div className="min-w-0 flex-1">
-                  <TicketCard ticket={ticket} showRequester />
+                  <TicketCard
+                    ticket={ticket}
+                    showRequester
+                    canAssign
+                    showUpdatedAt={sort === 'UpdatedAtDescending'}
+                  />
                 </div>
               </div>
             ) : (
-              <TicketCard key={ticket.id} ticket={ticket} showRequester={false} />
+              <TicketCard
+                key={ticket.id}
+                ticket={ticket}
+                showRequester={false}
+                showUpdatedAt={sort === 'UpdatedAtDescending'}
+              />
             ),
           )}
         </div>

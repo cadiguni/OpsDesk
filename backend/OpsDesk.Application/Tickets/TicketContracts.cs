@@ -32,6 +32,9 @@ public record TicketListItem(
     TicketPriority Priority,
     string CategoryName,
     string RequesterName,
+    // O identificador vai junto do nome para a lista saber se o chamado é de quem olha e
+    // marcar o responsável atual no seletor do cartão.
+    Guid? AssignedTechnicianId,
     string? AssignedTechnicianName,
     DateTimeOffset CreatedAt,
     DateTimeOffset SlaResponseDueAt,

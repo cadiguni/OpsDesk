@@ -8,6 +8,7 @@ export type TicketListItem = {
   priority: TicketPriority
   categoryName: string
   requesterName: string
+  assignedTechnicianId: string | null
   assignedTechnicianName: string | null
   createdAt: string
   slaResponseDueAt: string

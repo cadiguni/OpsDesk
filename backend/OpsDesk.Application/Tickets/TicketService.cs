@@ -177,6 +177,7 @@ public class TicketService(
                 t.Priority,
                 t.Category.Name,
                 t.Requester.Name,
+                t.AssignedTechnicianId,
                 t.AssignedTechnician == null ? null : t.AssignedTechnician.Name,
                 t.CreatedAt,
                 t.SlaResponseDueAt,

@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleUser, Clock, Folder, UserRound } from 'lucide-react'
+import { CircleUser, Clock, Folder, History, UserRound } from 'lucide-react'
 
 import { TicketPriorityBadge, TicketStatusBadge } from '@/components/ticket-badges'
 import { slaMeasuredSources, type TicketPriority } from '@/domain/enums'
+import { useSession } from '@/features/auth/session-context'
+import { useAssign, useStaff } from '@/features/tickets/queries'
 import { deadlineToneClasses, describeDeadline } from '@/features/tickets/sla-view'
 import type { TicketListItem } from '@/features/tickets/types'
+import { errorMessage } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -18,8 +21,11 @@ import { cn } from '@/lib/utils'
  * coluna de cartões possa ser varrida pela borda sem ler texto — o rótulo continua
  * escrito no badge, porque cor sozinha não é informação acessível.
  *
- * O cartão inteiro é o link. Alvo grande funciona melhor no toque e evita a dúvida de
- * onde clicar quando há título e código lado a lado.
+ * O cartão inteiro abre o chamado. Alvo grande funciona melhor no toque e evita a dúvida
+ * de onde clicar quando há título e código lado a lado. O link é o título, esticado sobre
+ * o cartão por um `::after`, e não um `<a>` em volta de tudo: assim o seletor de
+ * responsável pode morar no cartão sem ficar aninhado num link — controle dentro de link
+ * é ambíguo para teclado e leitor de tela, e o clique abriria o chamado.
  */
 
 const priorityAccent: Record<TicketPriority, string> = {
@@ -29,7 +35,22 @@ const priorityAccent: Record<TicketPriority, string> = {
   Critical: 'bg-priority-critical',
 }
 
-export function TicketCard({ ticket, showRequester }: { ticket: TicketListItem; showRequester: boolean }) {
+export function TicketCard({
+  ticket,
+  showRequester,
+  canAssign = false,
+  showUpdatedAt = false,
+}: {
+  ticket: TicketListItem
+  showRequester: boolean
+  /** Equipe: o responsável vira seletor, para assumir ou encaminhar sem abrir o chamado. */
+  canAssign?: boolean
+  /**
+   * Mostra a última atualização em vez da abertura. É o que a lista usa ao ordenar por
+   * "atualizados recentemente": com a data de abertura no cartão, a ordem parecia aleatória.
+   */
+  showUpdatedAt?: boolean
+}) {
   const response = describeDeadline(ticket.slaResponseDueAt, ticket.firstRespondedAt, 'respondido')
   const resolution = describeDeadline(ticket.slaResolutionDueAt, ticket.resolvedAt, 'resolvido')
 
@@ -42,12 +63,11 @@ export function TicketCard({ ticket, showRequester }: { ticket: TicketListItem; 
     slaMeasuredSources.includes(ticket.source)
 
   return (
-    <Link
-      to={`/chamados/${ticket.id}`}
+    <div
       className={cn(
         'group relative flex h-full gap-4 overflow-hidden rounded-xl border bg-card p-4 pl-5 shadow-sm',
         'transition-colors hover:border-primary/40 hover:bg-accent/40',
-        'focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none',
+        'has-[a:focus-visible]:ring-ring/50 has-[a:focus-visible]:ring-[3px]',
       )}
     >
       <span
@@ -71,7 +91,12 @@ export function TicketCard({ ticket, showRequester }: { ticket: TicketListItem; 
 
           {/* Duas linhas no máximo; o título inteiro fica na dica e no detalhe. */}
           <h2 title={ticket.title} className="line-clamp-2 leading-snug font-medium break-words group-hover:underline">
-            {ticket.title}
+            <Link
+              to={`/chamados/${ticket.id}`}
+              className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+            >
+              {ticket.title}
+            </Link>
           </h2>
         </div>
 
@@ -82,13 +107,25 @@ export function TicketCard({ ticket, showRequester }: { ticket: TicketListItem; 
             <Meta icon={<CircleUser className="size-3.5" />}>{ticket.requesterName}</Meta>
           )}
 
-          <Meta icon={<UserRound className="size-3.5" />}>
-            {ticket.assignedTechnicianName ?? (
-              <span className="text-sla-due-soon font-medium">Sem responsável</span>
-            )}
-          </Meta>
+          {canAssign ? (
+            <AssigneeSelect ticket={ticket} />
+          ) : (
+            <Meta icon={<UserRound className="size-3.5" />}>
+              {ticket.assignedTechnicianName ?? (
+                <span className="text-sla-due-soon font-medium">Sem responsável</span>
+              )}
+            </Meta>
+          )}
 
-          <Meta icon={<Clock className="size-3.5" />}>{formatDateTime(ticket.createdAt)}</Meta>
+          {showUpdatedAt ? (
+            <Meta icon={<History className="size-3.5" />}>
+              <span title="Última atualização">Atualizado {formatDateTime(ticket.updatedAt)}</span>
+            </Meta>
+          ) : (
+            <Meta icon={<Clock className="size-3.5" />}>
+              <span title="Aberto em">{formatDateTime(ticket.createdAt)}</span>
+            </Meta>
+          )}
         </div>
 
         {tracksSla && (
@@ -104,7 +141,67 @@ export function TicketCard({ ticket, showRequester }: { ticket: TicketListItem; 
           </div>
         )}
       </div>
-    </Link>
+    </div>
+  )
+}
+
+/**
+ * Responsável editável direto no cartão.
+ *
+ * Select nativo, como o do detalhe: teclado, leitor de tela e celular sem código nosso. A
+ * própria pessoa vem primeiro, como "Eu", porque assumir é o gesto mais frequente da fila.
+ * Fica acima do link esticado (`relative z-10`), senão o clique abriria o chamado.
+ */
+function AssigneeSelect({ ticket }: { ticket: TicketListItem }) {
+  const { user } = useSession()
+  const staff = useStaff(true)
+  const assign = useAssign(ticket.id)
+
+  const current = ticket.assignedTechnicianId ?? ''
+  const me = staff.data?.find((person) => person.id === user?.id)
+  const others = staff.data?.filter((person) => person.id !== user?.id) ?? []
+
+  // Responsável que saiu da lista da equipe (desativado ou rebaixado) continua no chamado.
+  // Sem esta opção o navegador mostraria "Sem responsável" como se fosse o atual.
+  const missingCurrent =
+    current !== '' && staff.data !== undefined && !staff.data.some((person) => person.id === current)
+
+  return (
+    <span className="relative z-10 flex min-w-0 items-center gap-1.5">
+      <UserRound aria-hidden className="size-3.5 shrink-0" />
+      <select
+        aria-label={`Responsável por ${ticket.code}`}
+        value={current}
+        disabled={assign.isPending || staff.isPending}
+        onChange={(event) => assign.mutate(event.target.value || null)}
+        className={cn(
+          '-ml-1 max-w-48 min-w-0 cursor-pointer truncate rounded-md border border-transparent bg-transparent px-1 py-0.5',
+          'hover:border-input hover:bg-background',
+          'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none',
+          'disabled:cursor-wait disabled:opacity-60',
+          current === '' && 'text-sla-due-soon font-medium',
+        )}
+      >
+        <option value="">Sem responsável</option>
+        {me && <option value={me.id}>Eu ({me.name})</option>}
+        {missingCurrent && (
+          <option value={current} disabled>
+            {ticket.assignedTechnicianName ?? 'Responsável atual'}
+          </option>
+        )}
+        {others.map((person) => (
+          <option key={person.id} value={person.id}>
+            {person.name}
+          </option>
+        ))}
+      </select>
+
+      {assign.isError && (
+        <span role="alert" className="text-destructive">
+          {errorMessage(assign.error, 'Não foi possível alterar o responsável.')}
+        </span>
+      )}
+    </span>
   )
 }
 
