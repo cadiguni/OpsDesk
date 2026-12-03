@@ -41,6 +41,7 @@ export function TicketCard({
   showRequester,
   canAssign = false,
   showUpdatedAt = false,
+  selection,
 }: {
   ticket: TicketListItem
   showRequester: boolean
@@ -51,6 +52,11 @@ export function TicketCard({
    * "atualizados recentemente": com a data de abertura no cartão, a ordem parecia aleatória.
    */
   showUpdatedAt?: boolean
+  /**
+   * Equipe: caixa de seleção da mudança em lote, na primeira linha, antes do código. Fica
+   * acima do link esticado, como o seletor de responsável, para marcar sem abrir o chamado.
+   */
+  selection?: { checked: boolean; onToggle: () => void }
 }) {
   const response = describeDeadline(ticket.slaResponseDueAt, ticket.firstRespondedAt, 'respondido')
   const resolution = describeDeadline(ticket.slaResolutionDueAt, ticket.resolvedAt, 'resolvido')
@@ -69,6 +75,7 @@ export function TicketCard({
         'group relative flex h-full gap-4 overflow-hidden rounded-xl border bg-card p-4 pl-5 shadow-sm',
         'transition-colors hover:border-primary/40 hover:bg-accent/40',
         'has-[a:focus-visible]:ring-ring/50 has-[a:focus-visible]:ring-[3px]',
+        selection?.checked && 'border-primary/60 bg-primary/5',
       )}
     >
       <span
@@ -83,7 +90,18 @@ export function TicketCard({
           {/* Código e selos dividem a primeira linha. Ao lado do título, os selos desciam
               ou não conforme o tamanho dele, e cada cartão saía num formato. */}
           <div className="flex items-center justify-between gap-3">
-            <p className="text-muted-foreground font-mono text-xs">{ticket.code}</p>
+            <div className="flex min-w-0 items-center gap-2.5">
+              {selection && (
+                <input
+                  type="checkbox"
+                  aria-label={`Selecionar ${ticket.code}`}
+                  className="accent-primary relative z-10 size-4 shrink-0 cursor-pointer"
+                  checked={selection.checked}
+                  onChange={selection.onToggle}
+                />
+              )}
+              <p className="text-muted-foreground font-mono text-xs">{ticket.code}</p>
+            </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <TicketStatusBadge status={ticket.status} />
               <TicketPriorityBadge priority={ticket.priority} />
