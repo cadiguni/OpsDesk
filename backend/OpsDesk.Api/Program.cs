@@ -214,6 +214,7 @@ try
     app.MapInboundEmailEndpoints();
     app.MapImportEndpoints();
     app.MapFunEndpoints();
+    app.MapVersionEndpoints();
 
     if (app.Environment.IsDevelopment())
     {

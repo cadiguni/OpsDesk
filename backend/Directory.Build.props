@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Versão do produto, para todos os projetos da solução. Quem muda é o release-please, no
+    PR de release (docs/versionamento.md); a anotação no fim da linha é o que ele procura.
+
+    O SDK acrescenta o commit à InformationalVersion (2.1.0+abc123…) quando conhece o
+    SourceRevisionId — no build local, pelo Git; na imagem, pelo argumento SOURCE_REVISION
+    do Dockerfile, porque o .git não entra no contexto de build.
+  -->
+  <PropertyGroup>
+    <Version>2.1.0</Version> <!-- x-release-please-version -->
+  </PropertyGroup>
+</Project>

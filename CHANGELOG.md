@@ -1,0 +1,32 @@
+# Changelog
+
+Mudanças de cada versão do OpsDesk. A partir da 2.1.0, as entradas novas são geradas pelo release-please a partir dos commits (ver [docs/versionamento.md](docs/versionamento.md)); as anteriores foram resumidas do roadmap do README.
+
+## [2.1.0](https://github.com/cadiguni/OpsDesk/compare/v2.0.0...v2.1.0) (2026-12-03)
+
+### Novidades
+
+* **cargos:** cargo informativo por pessoa, com administração própria; o perfil "Gestor" passa a se chamar **Administrador** (no banco e no token continua `Manager`).
+* **e-mail:** caixas monitoradas são lidas mesmo sem envio de e-mail configurado.
+* **e-mail:** recuperação dos anexos de e-mails lidos antes de os anexos serem trazidos, em lotes.
+* **importação:** conciliação com a exportação do Spiceworks — data de abertura e fechamento dos chamados vindos por e-mail, inclusive os ainda em andamento.
+* **usuários:** exclusão de conta desativada e sem histórico.
+* **SLA:** prazos de resposta e resolução por prioridade configuráveis pelo administrador; valem para chamado aberto ou reclassificado dali em diante.
+* **chamados:** responsável escolhido direto no cartão da lista — assumir, encaminhar ou devolver para a fila.
+* **versionamento:** versão única para API e interface, mostrada na barra lateral e em `GET /api/version`, com release automatizada.
+
+### Correções
+
+* **lista de chamados:** ordenando por "atualizados recentemente", o cartão mostra a data de atualização em vez da abertura.
+* **lista de chamados:** sair do campo de busca sem mudar o texto não volta mais para a primeira página, e duas mudanças de filtro seguidas não se sobrescrevem.
+* **lista de chamados:** página que deixou de existir vai para a última; ordenação ou página inválida na URL cai no padrão em vez de responder erro.
+
+## 2.0.0 (2026-11-26)
+
+Integrações: abertura de chamado por e-mail pelo Microsoft Graph e caixa de SPAM; importação de CSV, JSON e das exportações do Freshdesk e do Freshservice; login com a conta Microsoft (Entra ID). Produção: compose com HTTPS, backup e restauração, anexos no Azure Blob, forwarded headers e implantação no Azure App Service.
+
+Versões anteriores, sem tag:
+
+* **1.2:** e-mail ao solicitante pelo Microsoft Graph com fila de saída, notificações no portal e alertas de SLA.
+* **1.1:** administração de usuários, categorias e feriados; configurações gerais; reabertura; busca na descrição; filtros por responsável, período e categoria desativada; dashboard por período.
+* **1.0:** chamados com máquina de estados, comentários público e interno, anexos, SLA em horas úteis com pausa, histórico, dashboard e autenticação.
