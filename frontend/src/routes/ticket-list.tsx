@@ -519,36 +519,20 @@ export function TicketList() {
             </label>
           )}
 
-          {tickets.data.items.map((ticket) =>
-            isStaff ? (
-              <div key={ticket.id} className="flex items-stretch gap-2">
-                {/* Fora do cartão, que é um link inteiro: controle dentro de link é ambíguo
-                    para teclado e leitor de tela, e o clique abriria o chamado. */}
-                <input
-                  type="checkbox"
-                  aria-label={`Selecionar ${ticket.code}`}
-                  className="accent-primary mt-4 size-4 shrink-0 self-start"
-                  checked={selectedIds.includes(ticket.id)}
-                  onChange={() => toggleSelected(ticket.id)}
-                />
-                <div className="min-w-0 flex-1">
-                  <TicketCard
-                    ticket={ticket}
-                    showRequester
-                    canAssign
-                    showUpdatedAt={sort === 'UpdatedAtDescending'}
-                  />
-                </div>
-              </div>
-            ) : (
-              <TicketCard
-                key={ticket.id}
-                ticket={ticket}
-                showRequester={false}
-                showUpdatedAt={sort === 'UpdatedAtDescending'}
-              />
-            ),
-          )}
+          {tickets.data.items.map((ticket) => (
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              showRequester={isStaff}
+              canAssign={isStaff}
+              showUpdatedAt={sort === 'UpdatedAtDescending'}
+              selection={
+                isStaff
+                  ? { checked: selectedIds.includes(ticket.id), onToggle: () => toggleSelected(ticket.id) }
+                  : undefined
+              }
+            />
+          ))}
         </div>
       )}
 
