@@ -2,6 +2,13 @@
 
 Mudanças de cada versão do OpsDesk. A partir da 2.1.0, as entradas novas são geradas pelo release-please a partir dos commits (ver [docs/versionamento.md](docs/versionamento.md)); as anteriores foram resumidas do roadmap do README.
 
+## [2.5.1](https://github.com/cadiguni/OpsDesk/compare/v2.5.0...v2.5.1) (2026-12-03)
+
+
+### Correções
+
+* **tickets:** move the bulk selection checkbox inside the ticket card ([#12](https://github.com/cadiguni/OpsDesk/issues/12)) ([0203ab0](https://github.com/cadiguni/OpsDesk/commit/0203ab0fde9b8607b76ee76a50564379bf6e6553))
+
 ## [2.5.0](https://github.com/cadiguni/OpsDesk/compare/v2.4.0...v2.5.0) (2026-12-03)
 
 
