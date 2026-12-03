@@ -51,7 +51,7 @@ Um commit com o rodapé `Release-As: 3.0.0` faz o próximo PR de release usar es
 ## 4. Configuração do repositório
 
 * **Settings → Actions → General → Workflow permissions:** "Allow GitHub Actions to create and approve pull requests" precisa estar marcado, senão o workflow não consegue abrir o PR de release.
-* **CI no PR de release (opcional):** PR aberto com o `GITHUB_TOKEN` não dispara outros workflows — é uma regra do GitHub para evitar laço. Para o CI rodar nele, crie um token de granularidade fina com *Contents* e *Pull requests* em escrita neste repositório e grave-o como secret `RELEASE_PLEASE_TOKEN`; o workflow o usa quando existe.
+* **CI no PR de release (opcional):** PR aberto com o `GITHUB_TOKEN` não dispara outros workflows — é uma regra do GitHub para evitar laço. Para o CI rodar nele, crie um token de granularidade fina com *Contents*, *Pull requests* e *Issues* em escrita neste repositório (*Issues* porque o release-please cria e aplica as etiquetas `autorelease: …`) e grave-o como secret `RELEASE_PLEASE_TOKEN`; o workflow o usa quando existe. O token tem validade: quando vencer, o workflow falha até o secret ser trocado — ou apague o secret, e ele volta ao `GITHUB_TOKEN`.
 
 ## 5. Ponto de partida
 
