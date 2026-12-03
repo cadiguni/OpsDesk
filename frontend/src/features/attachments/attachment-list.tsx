@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Download, FileText, Image as ImageIcon, LockKeyhole } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Download, FileText, Image as ImageIcon, LockKeyhole, X } from 'lucide-react'
 
 import { fetchAttachmentBlob } from '@/features/tickets/api'
 import type { Attachment } from '@/features/tickets/types'
@@ -10,34 +10,44 @@ import { cn } from '@/lib/utils'
  * Anexos já gravados, na conversa do chamado.
  *
  * Imagem ganha miniatura porque é o que mais chega — print de erro — e porque abrir um
- * arquivo para descobrir que era a tela errada custa mais do que vale. O resto é linha
- * com nome, tamanho e download.
+ * arquivo para descobrir que era a tela errada custa mais do que vale. Clicar na
+ * miniatura amplia a imagem na própria tela, sem baixar; baixar fica como botão do
+ * visualizador. O resto é linha com nome, tamanho e download.
  *
  * O conteúdo é buscado com o token no cabeçalho e vira URL de objeto local: apontar
  * `src` direto para a API não funcionaria, porque o navegador não manda o Authorization
  * ao carregar imagem.
  */
 export function AttachmentList({ attachments }: { attachments: Attachment[] }) {
+  const [viewing, setViewing] = useState<string | null>(null)
+
   if (attachments.length === 0) {
     return null
   }
 
+  const images = attachments.filter((attachment) => attachment.isImage)
+  const viewed = images.find((attachment) => attachment.id === viewing)
+
   return (
-    <ul className="mt-3 flex flex-wrap gap-2">
-      {attachments.map((attachment) => (
-        <li key={attachment.id}>
-          {attachment.isImage ? (
-            <ImageAttachment attachment={attachment} />
-          ) : (
-            <FileAttachment attachment={attachment} />
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {attachments.map((attachment) => (
+          <li key={attachment.id}>
+            {attachment.isImage ? (
+              <ImageAttachment attachment={attachment} onOpen={() => setViewing(attachment.id)} />
+            ) : (
+              <FileAttachment attachment={attachment} />
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {viewed && <ImageViewer images={images} current={viewed} onChange={setViewing} onClose={() => setViewing(null)} />}
+    </>
   )
 }
 
-function ImageAttachment({ attachment }: { attachment: Attachment }) {
+function ImageAttachment({ attachment, onOpen }: { attachment: Attachment; onOpen: () => void }) {
   const url = useAttachmentUrl(attachment.id)
 
   return (
@@ -49,9 +59,9 @@ function ImageAttachment({ attachment }: { attachment: Attachment }) {
     >
       <button
         type="button"
-        onClick={() => void download(attachment)}
-        className="bg-muted block h-28 w-full"
-        aria-label={`Baixar ${attachment.fileName}`}
+        onClick={onOpen}
+        className="bg-muted block h-28 w-full cursor-zoom-in"
+        aria-label={`Ver ${attachment.fileName}`}
       >
         {url ? (
           <img src={url} alt={attachment.fileName} className="h-28 w-full object-cover" />
@@ -91,6 +101,131 @@ function FileAttachment({ attachment }: { attachment: Attachment }) {
       <span className="text-muted-foreground">{formatFileSize(attachment.sizeInBytes)}</span>
       <Download className="text-muted-foreground size-3.5 shrink-0" />
     </button>
+  )
+}
+
+/**
+ * A imagem em tamanho real, por cima da tela.
+ *
+ * Esc ou clique fora fecha; as setas passam para a imagem anterior ou seguinte da mesma
+ * mensagem. O foco vai para o botão de fechar ao abrir e volta para onde estava ao fechar,
+ * para quem navega pelo teclado não se perder na página.
+ */
+function ImageViewer({
+  images,
+  current,
+  onChange,
+  onClose,
+}: {
+  images: Attachment[]
+  current: Attachment
+  onChange: (id: string) => void
+  onClose: () => void
+}) {
+  const index = images.indexOf(current)
+  const url = useAttachmentUrl(current.id)
+  const closeButton = useRef<HTMLButtonElement>(null)
+
+  const previous = images[index - 1] ?? null
+  const next = images[index + 1] ?? null
+
+  useEffect(() => {
+    const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    closeButton.current?.focus()
+
+    return () => returnTo?.focus()
+  }, [])
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose()
+      } else if (event.key === 'ArrowLeft' && previous) {
+        onChange(previous.id)
+      } else if (event.key === 'ArrowRight' && next) {
+        onChange(next.id)
+      }
+    }
+
+    document.addEventListener('keydown', onKey)
+
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose, onChange, previous, next])
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={current.fileName}
+      className="fixed inset-0 z-50 flex flex-col bg-black/85"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose()
+        }
+      }}
+    >
+      <div className="flex items-center gap-2 px-4 py-3 text-sm text-white">
+        {current.isInternal && <InternalMark className="size-4" />}
+        <span className="min-w-0 flex-1 truncate">{current.fileName}</span>
+        {images.length > 1 && (
+          <span className="text-white/70">
+            {index + 1} de {images.length}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => void download(current)}
+          className="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-white/15"
+        >
+          <Download className="size-4" /> Baixar
+        </button>
+        <button
+          ref={closeButton}
+          type="button"
+          onClick={onClose}
+          aria-label="Fechar"
+          className="rounded-md p-1 hover:bg-white/15"
+        >
+          <X className="size-5" />
+        </button>
+      </div>
+
+      <div
+        className="relative flex min-h-0 flex-1 items-center justify-center px-14 pb-6"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            onClose()
+          }
+        }}
+      >
+        {url ? (
+          <img src={url} alt={current.fileName} className="max-h-full max-w-full rounded object-contain shadow-2xl" />
+        ) : (
+          <span className="text-sm text-white/70">Carregando…</span>
+        )}
+
+        {previous && (
+          <button
+            type="button"
+            onClick={() => onChange(previous.id)}
+            aria-label="Imagem anterior"
+            className="absolute left-3 rounded-full bg-white/10 p-2 text-white hover:bg-white/25"
+          >
+            <ChevronLeft className="size-6" />
+          </button>
+        )}
+        {next && (
+          <button
+            type="button"
+            onClick={() => onChange(next.id)}
+            aria-label="Próxima imagem"
+            className="absolute right-3 rounded-full bg-white/10 p-2 text-white hover:bg-white/25"
+          >
+            <ChevronRight className="size-6" />
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 
