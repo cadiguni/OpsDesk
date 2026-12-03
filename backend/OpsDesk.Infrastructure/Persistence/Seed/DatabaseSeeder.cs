@@ -25,20 +25,39 @@ public class DatabaseSeeder(
     /// <summary>Senha dos usuários de exemplo. Vale apenas em desenvolvimento.</summary>
     public const string DevelopmentPassword = "OpsDesk@123";
 
-    private static readonly (string Name, string Description)[] Categories =
+    /// <summary>
+    /// O catálogo inicial, com palavras-chave de partida para a classificação automática
+    /// (README, seção 7.1). São um começo: o administrador ajusta pela tela de categorias.
+    /// A migration <c>AddCategoryKeywords</c> tem uma cópia destas listas para quem já tinha
+    /// o catálogo antes delas — de propósito, porque migration não muda depois de aplicada.
+    /// </summary>
+    public static readonly (string Name, string Description, string[] Keywords)[] Categories =
     [
-        ("Acesso", "Permissões, contas e bloqueios de acesso"),
-        ("Hardware", "Equipamentos, periféricos e manutenção física"),
-        ("Software", "Instalação, licença e erro de aplicativo"),
-        ("Rede", "Conectividade, Wi-Fi e cabeamento"),
-        ("VPN", "Acesso remoto à rede corporativa"),
-        ("E-mail", "Caixa postal, listas e entrega de mensagens"),
-        ("Impressora", "Fila de impressão, driver e suprimentos"),
-        ("Sistemas internos", "Aplicações desenvolvidas pela própria empresa"),
-        ("Banco de dados", "Consulta, desempenho e restauração de dados"),
-        ("Servidores", "Infraestrutura de servidores e serviços"),
-        ("Cloud/Azure", "Recursos em nuvem e assinaturas"),
-        ("Outros", "Assuntos que não se encaixam nas demais categorias")
+        ("Acesso", "Permissões, contas e bloqueios de acesso",
+            ["senha", "acesso", "login", "bloqueado", "bloqueada", "desbloquear", "permissao", "permissoes", "liberar acesso", "conta"]),
+        ("Hardware", "Equipamentos, periféricos e manutenção física",
+            ["notebook", "computador", "monitor", "teclado", "mouse", "headset", "fone", "webcam", "carregador", "nao liga"]),
+        ("Software", "Instalação, licença e erro de aplicativo",
+            ["instalar", "instalacao", "licenca", "office", "excel", "word", "teams", "aplicativo"]),
+        ("Rede", "Conectividade, Wi-Fi e cabeamento",
+            ["internet", "wifi", "wi-fi", "rede", "sem conexao", "cabo de rede", "ponto de rede"]),
+
+        // "remoto" além de "acesso remoto": a expressão contém "acesso", da categoria Acesso,
+        // e as duas empatariam. Com as duas palavras, VPN ganha.
+        ("VPN", "Acesso remoto à rede corporativa",
+            ["vpn", "forticlient", "acesso remoto", "remoto"]),
+        ("E-mail", "Caixa postal, listas e entrega de mensagens",
+            ["e-mail", "email", "outlook", "caixa de entrada", "caixa postal", "lista de distribuicao", "spam"]),
+        ("Impressora", "Fila de impressão, driver e suprimentos",
+            ["impressora*", "imprimir", "impressao", "toner", "scanner", "digitalizar", "papel"]),
+        ("Sistemas internos", "Aplicações desenvolvidas pela própria empresa", []),
+        ("Banco de dados", "Consulta, desempenho e restauração de dados",
+            ["banco de dados", "sql", "postgres*", "restaurar", "backup"]),
+        ("Servidores", "Infraestrutura de servidores e serviços",
+            ["servidor*", "fora do ar"]),
+        ("Cloud/Azure", "Recursos em nuvem e assinaturas",
+            ["azure", "nuvem", "cloud"]),
+        ("Outros", "Assuntos que não se encaixam nas demais categorias", [])
     ];
 
     /// <summary>
@@ -84,7 +103,7 @@ public class DatabaseSeeder(
         }
 
         db.Categories.AddRange(
-            Categories.Select(c => new Category { Name = c.Name, Description = c.Description }));
+            Categories.Select(c => new Category { Name = c.Name, Description = c.Description, Keywords = [.. c.Keywords] }));
 
         logger.LogInformation("Seed: {Count} categorias adicionadas.", Categories.Length);
     }

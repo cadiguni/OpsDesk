@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { useSession } from '@/features/auth/session-context'
 import type { ManagedCategory, SaveCategoryInput } from '@/features/categories/api'
 import {
@@ -18,7 +19,11 @@ import {
   useManagedCategories,
   useUpdateCategory,
 } from '@/features/categories/queries'
-import { saveCategorySchema, type SaveCategoryFields } from '@/features/categories/schemas'
+import {
+  parseKeywords,
+  saveCategorySchema,
+  type SaveCategoryFields,
+} from '@/features/categories/schemas'
 import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -225,8 +230,22 @@ function CategoryRow({ category }: { category: ManagedCategory }) {
           {category.description && (
             <p className="text-muted-foreground text-sm">{category.description}</p>
           )}
+          {category.keywords.length > 0 && (
+            <ul aria-label={`Palavras-chave de ${category.name}`} className="mt-2 flex flex-wrap gap-1">
+              {category.keywords.map((keyword) => (
+                <li key={keyword}>
+                  <Badge variant="secondary" className="font-normal">
+                    {keyword}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="text-muted-foreground mt-1 text-xs">
             {category.totalTickets} chamado(s), {category.openTickets} em aberto
+            {category.classification.classified > 0 && (
+              <> · {classificationSummary(category.classification)}</>
+            )}
           </p>
         </div>
 
@@ -254,6 +273,21 @@ function CategoryRow({ category }: { category: ManagedCategory }) {
   )
 }
 
+/**
+ * O acerto das palavras-chave: dos chamados que elas puseram aqui, quantos ficaram. Muitos
+ * reclassificados pedem palavra-chave melhor.
+ */
+function classificationSummary({
+  classified,
+  reclassified,
+}: ManagedCategory['classification']): string {
+  const kept = Math.round(((classified - reclassified) / classified) * 100)
+
+  return reclassified === 0
+    ? `${classified} classificado(s) automaticamente, nenhum reclassificado`
+    : `${classified} classificado(s) automaticamente, ${reclassified} reclassificado(s) pela equipe (${kept}% de acerto)`
+}
+
 function CategoryForm({
   initial,
   submitLabel,
@@ -271,7 +305,11 @@ function CategoryForm({
 }) {
   const form = useForm<SaveCategoryFields>({
     resolver: zodResolver(saveCategorySchema),
-    defaultValues: { name: initial?.name ?? '', description: initial?.description ?? '' },
+    defaultValues: {
+      name: initial?.name ?? '',
+      description: initial?.description ?? '',
+      keywords: initial?.keywords.join(', ') ?? '',
+    },
   })
 
   return (
@@ -279,7 +317,11 @@ function CategoryForm({
       noValidate
       className="grid gap-4"
       onSubmit={form.handleSubmit((fields) =>
-        onSubmit({ name: fields.name, description: fields.description || undefined }),
+        onSubmit({
+          name: fields.name,
+          description: fields.description || undefined,
+          keywords: parseKeywords(fields.keywords),
+        }),
       )}
     >
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -287,10 +329,29 @@ function CategoryForm({
           {(field) => <Input {...field} {...form.register('name')} autoFocus maxLength={100} />}
         </Field>
 
-        <Field label="Descrição" hint="Opcional." error={form.formState.errors.description?.message}>
+        <Field
+          label="Descrição"
+          hint="O que entra nesta categoria. Aparece para quem abre o chamado."
+          error={form.formState.errors.description?.message}
+        >
           {(field) => <Input {...field} {...form.register('description')} maxLength={500} />}
         </Field>
       </div>
+
+      <Field
+        label="Palavras-chave"
+        hint="Separadas por vírgula. Classificam o chamado que chega por e-mail e sugerem a categoria na abertura. Acento e maiúscula não importam; um * no fim vale para o começo da palavra (impressora* pega impressoras)."
+        error={form.formState.errors.keywords?.message}
+      >
+        {(field) => (
+          <Textarea
+            {...field}
+            {...form.register('keywords')}
+            rows={2}
+            placeholder="internet, wi-fi, sem conexão, cabo de rede"
+          />
+        )}
+      </Field>
 
       {Boolean(error) && (
         <p role="alert" className="text-destructive text-sm">

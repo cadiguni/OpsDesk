@@ -53,7 +53,14 @@ public class CategoryAdministrationService(
             return new SaveCategoryResult.NameTaken();
         }
 
-        var category = new Category { Name = name, Description = Clean(request.Description) };
+        var keywords = CleanKeywords(request.Keywords);
+
+        if (await KeywordTakenAsync(keywords, exceptId: null, cancellationToken) is { } taken)
+        {
+            return taken;
+        }
+
+        var category = new Category { Name = name, Description = Clean(request.Description), Keywords = keywords };
 
         db.Categories.Add(category);
 
@@ -88,9 +95,17 @@ public class CategoryAdministrationService(
             return new SaveCategoryResult.NameTaken();
         }
 
+        var keywords = CleanKeywords(request.Keywords);
+
+        if (await KeywordTakenAsync(keywords, exceptId: category.Id, cancellationToken) is { } taken)
+        {
+            return taken;
+        }
+
         var previousName = category.Name;
         category.Name = name;
         category.Description = Clean(request.Description);
+        category.Keywords = keywords;
 
         if (!await TrySaveAsync(cancellationToken))
         {
@@ -151,6 +166,50 @@ public class CategoryAdministrationService(
             c => c.Name.ToLower() == lowered && c.Id != exceptId, cancellationToken);
     }
 
+    /// <summary>
+    /// A primeira palavra-chave que outra categoria já usa, contando as desativadas — reativar
+    /// uma delas traria o empate de volta.
+    ///
+    /// A comparação é feita em memória porque a normalização (acento, pontuação) não tem
+    /// equivalente simples em SQL. O catálogo é de dezenas de categorias.
+    /// </summary>
+    private async Task<SaveCategoryResult.KeywordTaken?> KeywordTakenAsync(
+        List<string> keywords, Guid? exceptId, CancellationToken cancellationToken)
+    {
+        if (keywords.Count == 0)
+        {
+            return null;
+        }
+
+        var others = await db.Categories
+            .AsNoTracking()
+            .Where(c => c.Id != exceptId && c.Keywords.Count > 0)
+            .Select(c => new { c.Name, c.Keywords })
+            .ToListAsync(cancellationToken);
+
+        foreach (var keyword in keywords)
+        {
+            var key = CategoryClassifier.KeyOf(keyword);
+
+            if (others.FirstOrDefault(o => o.Keywords.Any(k => CategoryClassifier.KeyOf(k) == key)) is { } owner)
+            {
+                return new SaveCategoryResult.KeywordTaken(keyword, owner.Name);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Sem espaço sobrando, sem vazias e sem repetidas — repetida pela forma normalizada, então
+    /// "Wi-Fi" e "wi fi" ficam uma só, a primeira como foi digitada.
+    /// </summary>
+    private static List<string> CleanKeywords(IReadOnlyList<string>? keywords) =>
+        [.. (keywords ?? [])
+            .Select(k => k.Trim())
+            .Where(k => CategoryClassifier.Normalize(k.Replace("*", " ")).Length > 0)
+            .DistinctBy(CategoryClassifier.KeyOf)];
+
     /// <summary>Grava; colisão no índice único vira "nome em uso", e não 500.</summary>
     private async Task<bool> TrySaveAsync(CancellationToken cancellationToken)
     {
@@ -174,13 +233,17 @@ public class CategoryAdministrationService(
     private static string? Clean(string? description) =>
         string.IsNullOrWhiteSpace(description) ? null : description.Trim();
 
-    private static IQueryable<ManagedCategory> Project(IQueryable<Category> categories) =>
+    private IQueryable<ManagedCategory> Project(IQueryable<Category> categories) =>
         categories.Select(c => new ManagedCategory(
             c.Id,
             c.Name,
             c.Description,
+            c.Keywords,
             c.IsActive,
             c.CreatedAt,
             c.Tickets.Count(t => !TicketStatusMachine.Finished.Contains(t.Status)),
-            c.Tickets.Count));
+            c.Tickets.Count,
+            new CategoryClassificationStats(
+                db.Tickets.Count(t => t.AutoCategoryId == c.Id),
+                db.Tickets.Count(t => t.AutoCategoryId == c.Id && t.CategoryId != c.Id))));
 }

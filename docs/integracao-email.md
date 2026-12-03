@@ -188,7 +188,7 @@ Mensagem legítima que não é resposta vira chamado com:
 | `Title` | assunto da mensagem, truncado; assunto vazio vira "Chamado sem assunto" |
 | `Description` | corpo em texto puro, com HTML convertido e sanitizado |
 | `RequesterId` | usuário identificado ou criado na etapa 4.5 |
-| `CategoryId` | `DefaultCategoryId` da conta, com "Outros" como padrão |
+| `CategoryId` | a categoria das palavras-chave encontradas no assunto e no começo do corpo (README, seção 7.1); sem palavra-chave que decida, `DefaultCategoryId` da conta, com "Outros" como padrão |
 | `Priority` | `DefaultPriority` da conta, com "Média" como padrão |
 | `Status` | Aberto |
 | `Source` | `Email` |
@@ -196,6 +196,8 @@ Mensagem legítima que não é resposta vira chamado com:
 | `AssignedTechnicianId` | nulo |
 
 Prioridade nunca é inferida do conteúdo. Remetente ansioso escreve "URGENTE" no assunto, e deixar isso definir prioridade entrega o controle da fila de atendimento a quem escreve o e-mail. A triagem continua sendo da equipe.
+
+Com a categoria é diferente. Antes da classificação, ninguém escolhia: todo chamado caía na categoria padrão da caixa. Uma palavra-chave mal colocada leva o chamado à categoria errada, e a triagem corrige com um clique. O máximo que o remetente consegue é decidir em que fila o chamado entra, não quão rápido ele é atendido. A categoria escolhida e a palavra que decidiu ficam no chamado e no histórico.
 
 O `InboundEmail` passa a `Processed` com `TicketId` preenchido.
 

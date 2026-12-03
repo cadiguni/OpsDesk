@@ -35,6 +35,17 @@ public class Ticket : IHasUpdatedAt
 
     public Category Category { get; set; } = null!;
 
+    /// <summary>
+    /// A categoria que a classificação automática escolheu na abertura, quando foi ela quem
+    /// escolheu (README, seção 7.1). Fica mesmo depois de a triagem reclassificar: a
+    /// diferença entre esta e <see cref="CategoryId"/> é o que mede o acerto das
+    /// palavras-chave.
+    /// </summary>
+    public Guid? AutoCategoryId { get; set; }
+
+    /// <summary>A palavra-chave que decidiu <see cref="AutoCategoryId"/>.</summary>
+    public string? AutoCategoryKeyword { get; set; }
+
     public TicketSource Source { get; set; } = TicketSource.Portal;
 
     /// <summary>

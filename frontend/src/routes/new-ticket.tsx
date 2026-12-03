@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Sparkles } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -17,9 +18,18 @@ import {
   uploadedIds,
   type PendingAttachment,
 } from '@/features/attachments/pending-attachment'
-import { useCategories, useCreateTicket, useUsers } from '@/features/tickets/queries'
+import {
+  useCategories,
+  useCategorySuggestion,
+  useCreateTicket,
+  useUsers,
+} from '@/features/tickets/queries'
 import { createTicketSchema, type CreateTicketFields } from '@/features/tickets/schemas'
 import { errorMessage } from '@/lib/api'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
+
+/** Quanto tempo a pessoa para de digitar antes de a sugestão ser consultada. */
+const suggestionDelay = 600
 
 /** Abertura de chamado (README, seção 13.4). */
 export function NewTicket() {
@@ -44,6 +54,23 @@ export function NewTicket() {
       requesterId: '',
     },
   })
+
+  // Sugestão de categoria (README, seção 7.1): só sugere. Quem escolhe é quem abre, e a
+  // triagem revisa depois.
+  const [title, typedDescription, categoryId] = useWatch({
+    control: form.control,
+    name: ['title', 'description', 'categoryId'],
+  })
+  const suggestionTitle = useDebouncedValue(title, suggestionDelay)
+  const suggestionDescription = useDebouncedValue(typedDescription, suggestionDelay)
+  const suggestion = useCategorySuggestion(suggestionTitle, suggestionDescription)
+
+  const suggested =
+    title.trim().length >= 4 && suggestion.data && suggestion.data.categoryId !== categoryId
+      ? categories.data?.find((category) => category.id === suggestion.data?.categoryId)
+      : undefined
+
+  const chosen = categories.data?.find((category) => category.id === categoryId)
 
   async function onSubmit(fields: CreateTicketFields) {
     const ticket = await create.mutateAsync({
@@ -151,14 +178,22 @@ export function NewTicket() {
             )}
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Categoria" error={form.formState.errors.categoryId?.message}>
+              <Field
+                label="Categoria"
+                hint={chosen?.description ?? undefined}
+                error={form.formState.errors.categoryId?.message}
+              >
                 {(field) => (
                   <Select {...field} {...form.register('categoryId')} disabled={categories.isPending}>
                     <option value="">
                       {categories.isPending ? 'Carregando…' : 'Selecione'}
                     </option>
                     {categories.data?.map((category) => (
-                      <option key={category.id} value={category.id}>
+                      <option
+                        key={category.id}
+                        value={category.id}
+                        title={category.description ?? undefined}
+                      >
                         {category.name}
                       </option>
                     ))}
@@ -178,6 +213,34 @@ export function NewTicket() {
                 )}
               </Field>
             </div>
+
+            {suggested && (
+              <div
+                role="status"
+                className="bg-muted/50 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm"
+              >
+                <Sparkles aria-hidden className="text-primary size-4 shrink-0" />
+                <p className="flex-1">
+                  Parece ser <strong>{suggested.name}</strong>
+                  {suggested.description && (
+                    <span className="text-muted-foreground"> — {suggested.description}</span>
+                  )}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    form.setValue('categoryId', suggested.id, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                  }
+                >
+                  Usar {suggested.name}
+                </Button>
+              </div>
+            )}
 
             {categories.isError && (
               <p role="alert" className="text-destructive text-sm">

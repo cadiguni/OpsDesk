@@ -55,6 +55,14 @@ export type CategoryOption = {
   isActive: boolean
 }
 
+/** A categoria que as palavras-chave apontam para o que já foi escrito (README, seção 7.1). */
+export type CategorySuggestion = {
+  categoryId: string
+  categoryName: string
+  /** A palavra-chave que decidiu, como o administrador a escreveu. */
+  keyword: string
+}
+
 export type PagedResult<T> = {
   items: T[]
   page: number
@@ -111,6 +119,7 @@ export type TicketHistoryAction =
   | 'Closed'
   | 'Cancelled'
   | 'Reopened'
+  | 'CategoryClassified'
 
 export type TicketHistoryEntry = {
   id: string

@@ -31,6 +31,13 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
 
         builder.Property(t => t.ExternalId).HasMaxLength(500);
 
+        // Sem chave estrangeira de propósito: é um registro do que a classificação decidiu,
+        // como o identificador guardado no histórico, e não um vínculo do chamado.
+        builder.Property(t => t.AutoCategoryKeyword).HasMaxLength(60);
+
+        // A tela de categorias conta os classificados de cada uma.
+        builder.HasIndex(t => t.AutoCategoryId).HasFilter("auto_category_id IS NOT NULL");
+
         builder.HasOne(t => t.Requester)
             .WithMany(u => u.RequestedTickets)
             .HasForeignKey(t => t.RequesterId)

@@ -16,13 +16,25 @@ public record ManagedCategory(
     Guid Id,
     string Name,
     string? Description,
+    IReadOnlyList<string> Keywords,
     bool IsActive,
     DateTimeOffset CreatedAt,
     int OpenTickets,
-    int TotalTickets);
+    int TotalTickets,
+    CategoryClassificationStats Classification);
 
-/// <summary>Criação e edição usam o mesmo corpo: nome e descrição, os dois de uma vez.</summary>
-public record SaveCategoryRequest(string Name, string? Description);
+/// <summary>
+/// O acerto das palavras-chave da categoria: quantos chamados a classificação automática pôs
+/// nela, e quantos desses a equipe tirou de lá depois. Muitos reclassificados pedem
+/// palavra-chave melhor.
+/// </summary>
+public record CategoryClassificationStats(int Classified, int Reclassified);
+
+/// <summary>
+/// Criação e edição usam o mesmo corpo, inteiro de uma vez. Palavras-chave ausentes valem
+/// como lista vazia: a categoria deixa de classificar.
+/// </summary>
+public record SaveCategoryRequest(string Name, string? Description, IReadOnlyList<string>? Keywords = null);
 
 public record ChangeCategoryActivationRequest(bool IsActive);
 
@@ -41,6 +53,16 @@ public abstract record SaveCategoryResult
     public sealed record NameTaken : SaveCategoryResult
     {
         public string Message => "Já existe uma categoria com esse nome. Reative-a ou escolha outro nome.";
+    }
+
+    /// <summary>
+    /// A palavra-chave já é de outra categoria, ativa ou não. Duas categorias com a mesma
+    /// palavra empatam sempre que ela aparece, e o empate não classifica nada: aceitar
+    /// seria configurar uma regra que nunca age.
+    /// </summary>
+    public sealed record KeywordTaken(string Keyword, string CategoryName) : SaveCategoryResult
+    {
+        public string Message => $"A palavra-chave \"{Keyword}\" já está na categoria {CategoryName}.";
     }
 
     /// <summary>

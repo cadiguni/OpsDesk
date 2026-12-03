@@ -138,6 +138,7 @@ public static class DependencyInjection
         services.AddScoped<UserDirectoryService>();
         services.AddScoped<UserAdministrationService>();
         services.AddScoped<CategoryAdministrationService>();
+        services.AddScoped<CategoryClassificationService>();
         services.AddScoped<JobTitleAdministrationService>();
         services.AddScoped<AttachmentService>();
         services.AddScoped<NotificationService>();

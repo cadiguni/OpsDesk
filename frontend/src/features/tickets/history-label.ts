@@ -54,6 +54,12 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
 
     case 'Reopened':
       return `${author} reabriu o chamado`
+
+    // Sem autor: quem decidiu foi a palavra-chave, guardada em newValue.
+    case 'CategoryClassified':
+      return entry.newValue
+        ? `Categoria definida automaticamente pela palavra-chave “${entry.newValue}”`
+        : 'Categoria definida automaticamente'
   }
 }
 
