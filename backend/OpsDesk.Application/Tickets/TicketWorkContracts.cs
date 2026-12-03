@@ -177,4 +177,5 @@ public record TicketHistoryItem(
     DateTimeOffset CreatedAt);
 
 /// <summary>Técnico ou gestor disponível para receber chamado.</summary>
-public record StaffOption(Guid Id, string Name, UserRole Role);
+/// <param name="AbsentUntil">Ausente até este instante, exclusivo; nulo para quem está trabalhando.</param>
+public record StaffOption(Guid Id, string Name, UserRole Role, DateTimeOffset? AbsentUntil = null);

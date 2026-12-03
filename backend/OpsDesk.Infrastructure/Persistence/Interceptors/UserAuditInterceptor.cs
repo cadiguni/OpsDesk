@@ -114,6 +114,13 @@ public class UserAuditInterceptor(ICurrentUser currentUser, IClock clock) : Save
             yield return New(user.Id, UserAuditAction.MicrosoftAccountLinked, entra.OriginalValue, objectId, actor, now);
         }
 
+        var absence = entry.Property(u => u.AbsentUntil);
+        if (absence.IsModified && absence.OriginalValue != absence.CurrentValue)
+        {
+            yield return New(user.Id, UserAuditAction.AbsenceChanged,
+                absence.OriginalValue?.ToString("O"), absence.CurrentValue?.ToString("O"), actor, now);
+        }
+
         // Só com motivo declarado: o rehash do login troca o hash sem trocar a senha.
         var password = entry.Property(u => u.PasswordHash);
         if (password.IsModified && user.PasswordChangeReason is { } reason)

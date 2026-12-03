@@ -17,6 +17,7 @@ import {
   type TicketPriority,
   type TicketStatus,
 } from '@/domain/enums'
+import { absenceSuffix } from '@/features/staff/absence'
 import { useSession } from '@/features/auth/session-context'
 import {
   useAssign,
@@ -253,6 +254,7 @@ export function TicketActions({ ticket }: { ticket: TicketDetail }) {
                 {staff.data?.map((person) => (
                   <option key={person.id} value={person.id}>
                     {person.name}
+                    {absenceSuffix(person)}
                   </option>
                 ))}
               </Select>

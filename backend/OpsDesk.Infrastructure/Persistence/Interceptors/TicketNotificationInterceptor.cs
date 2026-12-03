@@ -85,7 +85,9 @@ public class TicketNotificationInterceptor(ICurrentUser currentUser, IClock cloc
                         c.IsInternal))
                     .ToList());
 
-            var planned = NotificationPlanner.Plan(change, actorId, now, channel);
+            // Na atribuição automática quem escolheu foi a regra, e não quem abriu o chamado:
+            // o aviso não pode dizer que o solicitante passou o chamado para o técnico.
+            var planned = NotificationPlanner.Plan(change, raw.AutoAssigned ? null : actorId, now, channel);
 
             context.Set<Notification>().AddRange(planned.InApp);
             context.Set<OutboundEmail>().AddRange(planned.Emails);
@@ -105,6 +107,7 @@ public class TicketNotificationInterceptor(ICurrentUser currentUser, IClock cloc
         public TicketStatus? PreviousStatus { get; set; }
         public List<TicketComment> Comments { get; } = [];
         public bool Loaded { get; set; }
+        public bool AutoAssigned { get; set; }
     }
 
     /// <summary>
@@ -117,6 +120,19 @@ public class TicketNotificationInterceptor(ICurrentUser currentUser, IClock cloc
 
         foreach (var entry in context.ChangeTracker.Entries<Ticket>())
         {
+            // A exceção à abertura que não avisa: o responsável escolhido pela atribuição
+            // automática precisa saber que o chamado novo é dele. Só ele — para o
+            // solicitante, abrir continua não sendo aviso. A marca vem do serviço de
+            // abertura; a importação, que também cria chamado com responsável, não a põe.
+            if (entry.State == EntityState.Added && entry.Entity.AutoAssignment is not null)
+            {
+                var assigned = For(changes, entry.Entity.Id);
+                Fill(assigned, entry.Entity);
+                assigned.AssigneeChanged = true;
+                assigned.AutoAssigned = true;
+                continue;
+            }
+
             if (entry.State != EntityState.Modified)
             {
                 continue;

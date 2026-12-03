@@ -99,6 +99,7 @@ export type UserAuditAction =
   | 'PasswordSetByLink'
   | 'MicrosoftAccountLinked'
   | 'JobTitleChanged'
+  | 'AbsenceChanged'
   | 'NameChanged'
 
 export type UserAuditItem = {

@@ -49,6 +49,7 @@ function GeneralForm({ settings }: { settings: GeneralSettings }) {
   const [allowSelfRegistration, setAllowSelfRegistration] = useState(settings.allowSelfRegistration)
   const [domains, setDomains] = useState(settings.allowedEmailDomains.join(', '))
   const [microsoftSignIn, setMicrosoftSignIn] = useState(settings.microsoftSignInEnabled)
+  const [autoAssignment, setAutoAssignment] = useState(settings.autoAssignmentEnabled)
 
   return (
     <form
@@ -63,6 +64,7 @@ function GeneralForm({ settings }: { settings: GeneralSettings }) {
             .map((domain) => domain.trim())
             .filter(Boolean),
           microsoftSignInEnabled: microsoftSignIn,
+          autoAssignmentEnabled: autoAssignment,
         })
       }}
     >
@@ -113,6 +115,28 @@ function GeneralForm({ settings }: { settings: GeneralSettings }) {
               />
             )}
           </Field>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Atribuição automática</CardTitle>
+          <CardDescription>
+            O chamado novo, do portal ou do e-mail, já nasce com responsável: um dos responsáveis da categoria,
+            definidos em Categorias, em rodízio. Sem responsável disponível na categoria, vai para o rodízio entre os
+            técnicos. Quem está ausente, em Ausências, fica de fora.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="text-sm">
+          <label className="flex items-center gap-2 font-medium">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={autoAssignment}
+              onChange={(event) => setAutoAssignment(event.target.checked)}
+            />
+            Atribuir automaticamente os chamados novos
+          </label>
         </CardContent>
       </Card>
 

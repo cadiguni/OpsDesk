@@ -91,6 +91,11 @@ public static class CategoryAdministrationEndpoints
             statusCode: StatusCodes.Status409Conflict,
             title: "Nome de categoria em uso"),
 
+        SaveCategoryResult.AssigneeInvalid assignee => TypedResults.Problem(
+            detail: assignee.Message,
+            statusCode: StatusCodes.Status400BadRequest,
+            title: "Responsável inválido"),
+
         SaveCategoryResult.KeywordTaken keyword => TypedResults.Problem(
             detail: keyword.Message,
             statusCode: StatusCodes.Status409Conflict,

@@ -60,7 +60,15 @@ public class CategoryAdministrationService(
             return taken;
         }
 
-        var category = new Category { Name = name, Description = Clean(request.Description), Keywords = keywords };
+        if (await ValidAssigneesAsync(request.AssigneeIds ?? [], [], cancellationToken) is not { } assignees)
+        {
+            return new SaveCategoryResult.AssigneeInvalid();
+        }
+
+        var category = new Category
+        {
+            Name = name, Description = Clean(request.Description), Keywords = keywords, AssigneeIds = assignees
+        };
 
         db.Categories.Add(category);
 
@@ -102,10 +110,16 @@ public class CategoryAdministrationService(
             return taken;
         }
 
+        if (await ValidAssigneesAsync(request.AssigneeIds ?? category.AssigneeIds, category.AssigneeIds, cancellationToken) is not { } assignees)
+        {
+            return new SaveCategoryResult.AssigneeInvalid();
+        }
+
         var previousName = category.Name;
         category.Name = name;
         category.Description = Clean(request.Description);
         category.Keywords = keywords;
+        category.AssigneeIds = assignees;
 
         if (!await TrySaveAsync(cancellationToken))
         {
@@ -245,5 +259,35 @@ public class CategoryAdministrationService(
             c.Tickets.Count,
             new CategoryClassificationStats(
                 db.Tickets.Count(t => t.AutoCategoryId == c.Id),
-                db.Tickets.Count(t => t.AutoCategoryId == c.Id && t.CategoryId != c.Id))));
+                db.Tickets.Count(t => t.AutoCategoryId == c.Id && t.CategoryId != c.Id)),
+            db.Users
+                .Where(u => c.AssigneeIds.Contains(u.Id))
+                .OrderBy(u => u.Name)
+                .Select(u => new CategoryAssignee(u.Id, u.Name))
+                .ToList()));
+
+    /// <summary>
+    /// Os responsáveis sem repetição, ou nulo se algum não é técnico nem administrador
+    /// ativo. Quem já era responsável e saiu da equipe depois continua aceito na edição que
+    /// não mexe nele: a atribuição o ignora, e recusar a edição inteira por isso obrigaria a
+    /// limpar a lista antes de mudar o nome da categoria.
+    /// </summary>
+    private async Task<List<Guid>?> ValidAssigneesAsync(
+        IReadOnlyList<Guid> ids, IReadOnlyList<Guid> current, CancellationToken cancellationToken)
+    {
+        var distinct = ids.Distinct().ToList();
+        var added = distinct.Except(current).ToList();
+
+        if (added.Count == 0)
+        {
+            return distinct;
+        }
+
+        var staff = await db.Users
+            .Where(u => added.Contains(u.Id) && u.IsActive
+                        && (u.Role == Domain.Enums.UserRole.Technician || u.Role == Domain.Enums.UserRole.Manager))
+            .CountAsync(cancellationToken);
+
+        return staff == added.Count ? distinct : null;
+    }
 }

@@ -39,5 +39,14 @@ public enum TicketHistoryAction
     /// </summary>
     TagAdded,
 
-    TagRemoved
+    TagRemoved,
+
+    /// <summary>
+    /// Responsável escolhido pela atribuição automática na abertura (README, seção 10.1),
+    /// sem autor e com o identificador do responsável em <c>NewValue</c>, como em
+    /// <see cref="TechnicianAssigned"/>. Um evento por motivo.
+    /// </summary>
+    AutoAssignedByCategory,
+
+    AutoAssignedByRotation
 }

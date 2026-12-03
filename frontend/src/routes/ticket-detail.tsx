@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { slaMeasuredSources, ticketSourceLabels } from '@/domain/enums'
 import { useSession } from '@/features/auth/session-context'
+import { describeAbsence } from '@/features/staff/absence'
 import { TicketTags } from '@/features/tags/ticket-tags'
 import { describeHistoryEntry } from '@/features/tickets/history-label'
 import { useComments, useHistory, useTicket } from '@/features/tickets/queries'
@@ -110,7 +111,16 @@ export function TicketDetail() {
             <CardContent className="grid gap-3 text-sm">
               <Row label="Categoria" value={data.categoryName} />
               <Row label="Solicitante" value={data.requesterName} />
-              <Row label="Responsável" value={data.assignedTechnicianName ?? 'Sem responsável'} />
+              <Row
+                label="Responsável"
+                value={
+                  data.assignedTechnicianName
+                    ? data.assignedTechnicianAbsentUntil
+                      ? `${data.assignedTechnicianName} (${describeAbsence(data.assignedTechnicianAbsentUntil)})`
+                      : data.assignedTechnicianName
+                    : 'Sem responsável'
+                }
+              />
               <Row label="Origem" value={ticketSourceLabels[data.source]} />
               <Row label="Aberto em" value={formatDateTime(data.createdAt)} />
               {data.resolvedAt && (

@@ -19,6 +19,8 @@ export type ManagedCategory = {
     /** Desses, quantos a equipe tirou daqui depois. */
     reclassified: number
   }
+  /** Quem recebe os chamados novos da categoria, em rodízio (README, 10.1). */
+  assignees: { id: string; name: string }[]
 }
 
 export type ManagedCategoryQuery = {
@@ -32,6 +34,7 @@ export type SaveCategoryInput = {
   name: string
   description?: string
   keywords: string[]
+  assigneeIds: string[]
 }
 
 export async function listManagedCategories(

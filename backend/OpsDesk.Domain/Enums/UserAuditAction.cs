@@ -31,6 +31,12 @@ public enum UserAuditAction
     /// </summary>
     JobTitleChanged,
 
+    /// <summary>
+    /// Ausência marcada, mudada ou tirada. O instante final vai em <c>NewValue</c>, vazio
+    /// quando a ausência foi tirada.
+    /// </summary>
+    AbsenceChanged,
+
     /// <summary>Nome exibido trocado pelo administrador. Os valores são o nome antigo e o novo.</summary>
     NameChanged
 }

@@ -49,6 +49,12 @@ public record TicketListItem(
     /// consulta.
     /// </summary>
     public IReadOnlyList<Tags.TagItem> Tags { get; init; } = [];
+
+    /// <summary>
+    /// O responsável está ausente até este instante (README, seção 10.1), para a equipe
+    /// passar o chamado a quem está trabalhando. Só para a equipe; nulo fora da ausência.
+    /// </summary>
+    public DateTimeOffset? AssignedTechnicianAbsentUntil { get; init; }
 }
 
 /// <summary>Chamado completo, para a tela de detalhe (README, seção 13.5).</summary>
@@ -78,7 +84,11 @@ public record TicketDetail(
     IReadOnlyList<TicketStatus> AllowedNextStatuses,
     // Fechado: até quando uma resposta do solicitante, ou a equipe, ainda o reabre.
     // Nulo nos demais status.
-    DateTimeOffset? ReopenableUntil);
+    DateTimeOffset? ReopenableUntil)
+{
+    /// <summary>Como em <see cref="TicketListItem.AssignedTechnicianAbsentUntil"/>: só para a equipe.</summary>
+    public DateTimeOffset? AssignedTechnicianAbsentUntil { get; init; }
+}
 
 /// <summary>
 /// Filtros da listagem. Todos opcionais e todos aplicados em SQL.
@@ -115,6 +125,12 @@ public record TicketFilter(
     /// têm qual tag.
     /// </summary>
     public string? Tag { get; init; }
+
+    /// <summary>
+    /// Só os chamados cujo responsável está ausente (README, seção 10.1): a fila a passar
+    /// para outra pessoa. Como a tag, vale só para a equipe.
+    /// </summary>
+    public bool? AbsentAssignee { get; init; }
 }
 
 public enum TicketSort

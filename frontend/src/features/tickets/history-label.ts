@@ -72,6 +72,14 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
     case 'TagAdded':
       return `${author} pôs a tag “${entry.newValue ?? '—'}”`
 
+    // Sem autor: quem escolheu foi a regra (README, 10.1). O responsável é um identificador,
+    // como em TechnicianAssigned, e não é resolvido aqui.
+    case 'AutoAssignedByCategory':
+      return 'Responsável definido automaticamente, pelo rodízio da categoria'
+
+    case 'AutoAssignedByRotation':
+      return 'Responsável definido automaticamente, pelo rodízio da equipe'
+
     case 'TagRemoved':
       return `${author} tirou a tag “${entry.previousValue ?? '—'}”`
   }

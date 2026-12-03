@@ -16,13 +16,15 @@ public record GeneralSettings(
     bool AllowSelfRegistration,
     IReadOnlyList<string> AllowedEmailDomains,
     bool MicrosoftSignInEnabled,
-    bool MicrosoftSignInReady);
+    bool MicrosoftSignInReady,
+    bool AutoAssignmentEnabled);
 
 public record UpdateGeneralSettingsRequest(
     string? OrganizationName,
     bool AllowSelfRegistration,
     IReadOnlyList<string>? AllowedEmailDomains,
-    bool MicrosoftSignInEnabled = false);
+    bool MicrosoftSignInEnabled = false,
+    bool AutoAssignmentEnabled = false);
 
 /// <summary>
 /// O que a tela de login precisa saber antes de existir sessão. Público de propósito, e
@@ -120,6 +122,12 @@ public class SystemSettingsService(IOpsDeskDbContext db, MicrosoftSignInSettings
             changed.Add("MicrosoftSignInEnabled");
         }
 
+        if (settings.AutoAssignmentEnabled != request.AutoAssignmentEnabled)
+        {
+            settings.AutoAssignmentEnabled = request.AutoAssignmentEnabled;
+            changed.Add("AutoAssignmentEnabled");
+        }
+
         if (changed.Count > 0)
         {
             settings.UpdatedById = actorId;
@@ -183,5 +191,6 @@ public class SystemSettingsService(IOpsDeskDbContext db, MicrosoftSignInSettings
         s.AllowSelfRegistration,
         Split(s.AllowedEmailDomains),
         s.MicrosoftSignInEnabled,
-        await microsoft.IsAppReadyAsync(cancellationToken));
+        await microsoft.IsAppReadyAsync(cancellationToken),
+        s.AutoAssignmentEnabled);
 }

@@ -32,6 +32,11 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.PrimitiveCollection<List<Guid>>("AssigneeIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("assignee_ids");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
@@ -831,6 +836,10 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("allowed_email_domains");
 
+                    b.Property<bool>("AutoAssignmentEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_assignment_enabled");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
@@ -1245,6 +1254,10 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AbsentUntil")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("absent_until");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
@@ -1267,6 +1280,10 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("JobTitleId")
                         .HasColumnType("uuid")
                         .HasColumnName("job_title_id");
+
+                    b.Property<DateTimeOffset?>("LastAutoAssignedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("last_auto_assigned_at");
 
                     b.Property<bool>("MustChangePassword")
                         .HasColumnType("boolean")

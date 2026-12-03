@@ -3,6 +3,7 @@ using OpsDesk.Api.Validation;
 using OpsDesk.Application.Abstractions;
 using OpsDesk.Application.Categories;
 using OpsDesk.Application.Common;
+using OpsDesk.Application.Staff;
 using OpsDesk.Application.Tickets;
 using OpsDesk.Application.Users;
 using OpsDesk.Domain.Enums;
@@ -86,6 +87,11 @@ public static class TicketEndpoints
             .WithTags("Usuarios")
             .WithSummary("Técnicos e administradores ativos, para o seletor de responsável.");
 
+        routes.MapPost("/api/staff/{id:guid}/absence", SetAbsence)
+            .RequireAuthorization(AuthorizationPolicies.Staff)
+            .WithTags("Usuarios")
+            .WithSummary("Marca ou tira a ausência. A própria pessoa marca a sua; o administrador, a de qualquer um da equipe.");
+
         return routes;
     }
 
@@ -151,6 +157,7 @@ public static class TicketEndpoints
         DateTimeOffset? createdFrom = null,
         DateTimeOffset? createdBefore = null,
         string? tag = null,
+        bool? absentAssignee = null,
         int? page = null,
         int? pageSize = null)
     {
@@ -162,7 +169,8 @@ public static class TicketEndpoints
             Page = new PageRequest(page, pageSize),
             CreatedFrom = createdFrom,
             CreatedBefore = createdBefore,
-            Tag = tag
+            Tag = tag,
+            AbsentAssignee = absentAssignee
         };
 
         var result = await tickets.ListAsync(filter, currentUser.Viewer, cancellationToken);
@@ -359,6 +367,22 @@ public static class TicketEndpoints
         CancellationToken cancellationToken,
         string? search = null) =>
         TypedResults.Ok(await users.SearchAsync(search, cancellationToken));
+
+    private static async Task<IResult> SetAbsence(
+        Guid id,
+        SetAbsenceRequest request,
+        StaffAbsenceService absences,
+        ICurrentUser currentUser,
+        CancellationToken cancellationToken) =>
+        await absences.SetAsync(id, request, currentUser.Viewer, cancellationToken) switch
+        {
+            SetAbsenceResult.Saved saved => TypedResults.Ok(saved.Person),
+            SetAbsenceResult.NotFound => TypedResults.NotFound(),
+            SetAbsenceResult.Forbidden => TypedResults.Forbid(),
+            SetAbsenceResult.Invalid invalid => TypedResults.Problem(
+                detail: invalid.Message, statusCode: StatusCodes.Status400BadRequest, title: "Ausência inválida"),
+            var other => throw new InvalidOperationException($"Resultado de ausência não tratado: {other.GetType().Name}.")
+        };
 
     private static async Task<IResult> ListStaff(
         TicketWorkflowService workflow, CancellationToken cancellationToken) =>
