@@ -30,11 +30,13 @@ public class TagService(IOpsDeskDbContext db, IClock clock)
             query = query.Where(t => t.NormalizedName.Contains(term));
         }
 
+        // Ordena antes de projetar: depois do construtor do record o EF não traduz mais o
+        // OrderBy para SQL, e a rota respondia 500.
         return query
-            .Select(t => new TagOption(t.Id, t.Name, t.Tickets.Count))
-            .OrderByDescending(t => t.TicketCount)
+            .OrderByDescending(t => t.Tickets.Count)
             .ThenBy(t => t.Name)
             .Take(SuggestionLimit)
+            .Select(t => new TagOption(t.Id, t.Name, t.Tickets.Count))
             .ToListAsync(cancellationToken);
     }
 
