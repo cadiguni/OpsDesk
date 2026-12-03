@@ -154,7 +154,7 @@ public class CategoryClassificationTests(PostgresFixture fixture) : TicketTestBa
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var suggestion = (await response.Content.ReadJsonAsync<CategoryClassification>())!;
+        var suggestion = (await response.Content.ReadJsonAsync<CategorySuggestion>())!;
         Assert.Equal("E-mail", suggestion.CategoryName);
         Assert.Equal("outlook", suggestion.Keyword);
 
@@ -236,7 +236,132 @@ public class CategoryClassificationTests(PostgresFixture fixture) : TicketTestBa
         Assert.Contains("webmail", (await response.Content.ReadJsonAsync<ManagedCategory>())!.Keywords);
     }
 
+    // ----- Chamados parecidos (seção 7.3) -----
+
+    private const string Internal = "Sistemas internos";
+
+    [Fact]
+    public async Task Email_sem_palavra_chave_cai_na_categoria_dos_parecidos_encerrados()
+    {
+        var world = await SetUpWithMailboxAsync(defaultCategory: "Outros");
+        var codes = await PastTicketsAsync(world, Internal, TicketStatus.Closed,
+            "Ponto eletrônico travando no fechamento", "Ponto eletronico travando no fechamento do mês",
+            "Ponto eletrônico travando no fechamento mensal");
+
+        Fixture.Api.Mailbox.Deliver(Mailbox, await EmailOfAsync(world.RequesterId),
+            "Ponto eletrônico travando no fechamento de março", "Não consigo fechar a folha.");
+        await SyncAsync();
+
+        await using var db = Fixture.CreateContext();
+        var ticket = await db.Tickets.Include(t => t.Category).SingleAsync(t => t.Source == TicketSource.Email);
+
+        Assert.Equal(Internal, ticket.Category.Name);
+        Assert.Equal(ticket.CategoryId, ticket.AutoCategoryId);
+        Assert.Null(ticket.AutoCategoryKeyword);
+        Assert.Contains(ticket.AutoCategorySimilarTicketCode, codes);
+
+        var forStaff = await HistoryAsync(world.Technician, ticket.Id);
+        var classified = Assert.Single(forStaff, h => h.Action == TicketHistoryAction.CategoryClassifiedBySimilarTickets);
+        Assert.Null(classified.ChangedById);
+        Assert.Equal(ticket.AutoCategorySimilarTicketCode, classified.NewValue);
+
+        // O código é de chamado de outra pessoa: o solicitante não recebe o evento.
+        var forRequester = await HistoryAsync(world.Requester, ticket.Id);
+        Assert.Equal([TicketHistoryAction.Created], forRequester.Select(h => h.Action));
+    }
+
+    [Theory]
+    [InlineData(TicketStatus.Open)]
+    [InlineData(TicketStatus.InProgress)]
+    [InlineData(TicketStatus.Cancelled)]
+    public async Task So_chamado_resolvido_ou_fechado_vota(TicketStatus status)
+    {
+        var world = await SetUpWithMailboxAsync(defaultCategory: "Outros");
+        await PastTicketsAsync(world, Internal, status,
+            "Ponto eletrônico travando no fechamento", "Ponto eletronico travando no fechamento do mês",
+            "Ponto eletrônico travando no fechamento mensal");
+
+        Fixture.Api.Mailbox.Deliver(Mailbox, await EmailOfAsync(world.RequesterId),
+            "Ponto eletrônico travando no fechamento de março", "Não consigo fechar a folha.");
+        await SyncAsync();
+
+        await using var db = Fixture.CreateContext();
+        var ticket = await db.Tickets.Include(t => t.Category).SingleAsync(t => t.Source == TicketSource.Email);
+
+        Assert.Equal("Outros", ticket.Category.Name);
+        Assert.Null(ticket.AutoCategoryId);
+    }
+
+    [Fact]
+    public async Task Dois_parecidos_nao_decidem()
+    {
+        var world = await SetUpAsync();
+        await PastTicketsAsync(world, Internal, TicketStatus.Resolved,
+            "Ponto eletrônico travando no fechamento", "Ponto eletrônico travando no fechamento mensal");
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await SuggestAsync(world.Requester, "Ponto eletrônico travando no fechamento de março", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sugestao_pelos_parecidos_nao_mostra_ao_solicitante_o_codigo_de_ninguem()
+    {
+        var world = await SetUpAsync();
+        await PastTicketsAsync(world, Internal, TicketStatus.Resolved,
+            "Ponto eletrônico travando no fechamento", "Ponto eletronico travando no fechamento do mês",
+            "Ponto eletrônico travando no fechamento mensal");
+
+        var response = await SuggestAsync(world.Requester, "Ponto eletrônico travando no fechamento de março", null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("OPS-", body);
+
+        var suggestion = (await response.Content.ReadJsonAsync<CategorySuggestion>())!;
+        Assert.Equal(Internal, suggestion.CategoryName);
+        Assert.Equal(CategoryClassificationBasis.SimilarTickets, suggestion.Basis);
+        Assert.Null(suggestion.Keyword);
+    }
+
+    [Fact]
+    public async Task Palavra_chave_decide_antes_dos_parecidos()
+    {
+        var world = await SetUpAsync();
+        await PastTicketsAsync(world, Internal, TicketStatus.Closed,
+            "Outlook do ponto eletrônico travando", "Outlook do ponto eletrônico travando de novo",
+            "Outlook do ponto eletrônico travando hoje");
+
+        var suggestion = (await (await SuggestAsync(world.Requester, "Outlook do ponto eletrônico travando", null))
+            .Content.ReadJsonAsync<CategorySuggestion>())!;
+
+        Assert.Equal("E-mail", suggestion.CategoryName);
+        Assert.Equal(CategoryClassificationBasis.Keyword, suggestion.Basis);
+    }
+
     // ----- Atalhos -----
+
+    /// <summary>
+    /// Chamados de outra pessoa, já no status pedido. O status vai direto no banco: o que
+    /// interessa aqui é o estado, e não as transições até ele.
+    /// </summary>
+    private async Task<List<string>> PastTicketsAsync(World world, string category, TicketStatus status, params string[] titles)
+    {
+        await using var db = Fixture.CreateContext();
+        var categoryId = await db.Categories.Where(c => c.Name == category).Select(c => c.Id).SingleAsync();
+
+        var ids = new List<Guid>();
+
+        foreach (var title in titles)
+        {
+            ids.Add(await OpenTicketAsync(world, title, client: world.OtherRequester));
+        }
+
+        await db.Tickets.Where(t => ids.Contains(t.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.CategoryId, categoryId).SetProperty(t => t.Status, status));
+
+        return await db.Tickets.Where(t => ids.Contains(t.Id)).Select(t => t.Code).ToListAsync();
+    }
 
     private static Task<HttpResponseMessage> SuggestAsync(HttpClient client, string title, string? description) =>
         client.PostAsJsonAsync("/api/categories/suggestion", new CategorySuggestionRequest(title, description));

@@ -62,8 +62,10 @@ export type CategoryOption = {
 export type CategorySuggestion = {
   categoryId: string
   categoryName: string
-  /** A palavra-chave que decidiu, como o administrador a escreveu. */
-  keyword: string
+  /** A palavra-chave que decidiu, como o administrador a escreveu. Nula pelos parecidos. */
+  keyword: string | null
+  /** O que decidiu: uma palavra-chave (README, 7.1) ou os chamados parecidos encerrados (7.3). */
+  basis: 'Keyword' | 'SimilarTickets'
 }
 
 export type PagedResult<T> = {
@@ -125,6 +127,7 @@ export type TicketHistoryAction =
   | 'Cancelled'
   | 'Reopened'
   | 'CategoryClassified'
+  | 'CategoryClassifiedBySimilarTickets'
   | 'TagAdded'
   | 'TagRemoved'
 

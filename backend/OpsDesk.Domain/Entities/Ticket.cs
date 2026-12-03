@@ -46,6 +46,12 @@ public class Ticket : IHasUpdatedAt
     /// <summary>A palavra-chave que decidiu <see cref="AutoCategoryId"/>.</summary>
     public string? AutoCategoryKeyword { get; set; }
 
+    /// <summary>
+    /// Quando quem decidiu <see cref="AutoCategoryId"/> foram os chamados parecidos, e não uma
+    /// palavra-chave: o código do mais parecido deles (README, seção 7.3).
+    /// </summary>
+    public string? AutoCategorySimilarTicketCode { get; set; }
+
     public TicketSource Source { get; set; } = TicketSource.Portal;
 
     /// <summary>

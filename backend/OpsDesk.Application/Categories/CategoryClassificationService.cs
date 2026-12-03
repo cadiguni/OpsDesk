@@ -1,6 +1,8 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using OpsDesk.Application.Abstractions;
+using OpsDesk.Application.Inbound;
+using OpsDesk.Domain.Enums;
 
 namespace OpsDesk.Application.Categories;
 
@@ -19,12 +21,21 @@ public class CategorySuggestionRequestValidator : AbstractValidator<CategorySugg
 }
 
 /// <summary>
-/// O <see cref="CategoryClassifier"/> contra o catálogo do banco: só categorias ativas, e só
-/// as que têm palavra-chave. Serve aos dois usos da seção 7.1 do README — a categoria
-/// aplicada ao chamado aberto por e-mail e a sugestão na abertura pelo portal.
+/// A classificação da categoria contra o banco, em duas etapas: primeiro as palavras-chave
+/// (<see cref="CategoryClassifier"/>, README, seção 7.1), e, quando nenhuma decide, os
+/// chamados parecidos já encerrados (<see cref="SimilarTicketVote"/>, seção 7.3). Serve aos
+/// dois usos — a categoria aplicada ao chamado aberto por e-mail e a sugestão na abertura
+/// pelo portal.
 /// </summary>
 public class CategoryClassificationService(IOpsDeskDbContext db)
 {
+    /// <summary>
+    /// Só chamado resolvido ou fechado vota: a equipe já teve a chance de corrigir a
+    /// categoria dele. Contar os abertos faria a classificação errada de hoje confirmar a de
+    /// amanhã. Cancelado fica de fora, como em todo indicador.
+    /// </summary>
+    private static readonly TicketStatus[] Voting = [TicketStatus.Resolved, TicketStatus.Closed];
+
     public async Task<CategoryClassification?> ClassifyAsync(
         string title, string? description, CancellationToken cancellationToken = default)
     {
@@ -34,6 +45,40 @@ public class CategoryClassificationService(IOpsDeskDbContext db)
             .Select(c => new ClassifiableCategory(c.Id, c.Name, c.Keywords))
             .ToListAsync(cancellationToken);
 
-        return CategoryClassifier.Classify(title, description, categories);
+        return CategoryClassifier.Classify(title, description, categories)
+               ?? await BySimilarTicketsAsync(title, cancellationToken);
+    }
+
+    /// <summary>
+    /// Só o título: é o resumo que a pessoa escreveu, e a descrição de um e-mail traz
+    /// assinatura e mensagem citada, que aproximariam chamados que não têm nada em comum.
+    /// </summary>
+    private async Task<CategoryClassification?> BySimilarTicketsAsync(string title, CancellationToken cancellationToken)
+    {
+        var text = title.Trim().ToLowerInvariant();
+
+        if (text.Length < SimilarTicketVote.MinimumTitleLength
+            || text == InboundEmailProcessor.UntitledSubject.ToLowerInvariant())
+        {
+            return null;
+        }
+
+        var similar = await db.Tickets
+            .AsNoTracking()
+            .Where(t => Voting.Contains(t.Status) && t.Category.IsActive)
+            .Select(t => new
+            {
+                t.CategoryId,
+                CategoryName = t.Category.Name,
+                t.Code,
+                Similarity = Trigram.Similarity(t.Title.ToLower(), text)
+            })
+            .Where(t => t.Similarity >= SimilarTicketVote.MinimumSimilarity)
+            .OrderByDescending(t => t.Similarity)
+            .Take(SimilarTicketVote.SampleSize)
+            .ToListAsync(cancellationToken);
+
+        return SimilarTicketVote.Decide(
+            similar.Select(s => new SimilarTicket(s.CategoryId, s.CategoryName, s.Code, s.Similarity)).ToList());
     }
 }

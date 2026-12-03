@@ -61,6 +61,12 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
         ? `Categoria definida automaticamente pela palavra-chave “${entry.newValue}”`
         : 'Categoria definida automaticamente'
 
+    // Só a equipe recebe este evento: newValue é o código de um chamado de outra pessoa.
+    case 'CategoryClassifiedBySimilarTickets':
+      return entry.newValue
+        ? `Categoria definida automaticamente pelos chamados parecidos, como ${entry.newValue}`
+        : 'Categoria definida automaticamente pelos chamados parecidos'
+
     // O nome da tag fica gravado no evento: renomear ou excluir a tag depois não muda o
     // que aconteceu. Só a equipe recebe esses eventos.
     case 'TagAdded':

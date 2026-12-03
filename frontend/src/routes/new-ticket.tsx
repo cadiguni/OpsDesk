@@ -225,6 +225,11 @@ export function NewTicket() {
                   {suggested.description && (
                     <span className="text-muted-foreground"> — {suggested.description}</span>
                   )}
+                  {suggestion.data?.basis === 'SimilarTickets' && (
+                    <span className="text-muted-foreground block text-xs">
+                      Pelos chamados parecidos já resolvidos.
+                    </span>
+                  )}
                 </p>
                 <Button
                   type="button"

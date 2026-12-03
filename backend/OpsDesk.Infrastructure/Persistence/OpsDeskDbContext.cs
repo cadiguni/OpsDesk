@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using OpsDesk.Application.Abstractions;
+using OpsDesk.Application.Categories;
 using OpsDesk.Domain.Entities;
 
 namespace OpsDesk.Infrastructure.Persistence;
@@ -63,6 +64,12 @@ public class OpsDeskDbContext(DbContextOptions<OpsDeskDbContext> options)
     {
         modelBuilder.HasSequence<long>(TicketCodeSequence).StartsAt(1).IncrementsBy(1);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(OpsDeskDbContext).Assembly);
+
+        // similarity() do pg_trgm, que a migration AddTicketSearchTrigramIndexes instala.
+        modelBuilder
+            .HasDbFunction(typeof(Trigram).GetMethod(nameof(Trigram.Similarity))!)
+            .HasName("similarity")
+            .IsBuiltIn();
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

@@ -274,8 +274,8 @@ function CategoryRow({ category }: { category: ManagedCategory }) {
 }
 
 /**
- * O acerto das palavras-chave: dos chamados que elas puseram aqui, quantos ficaram. Muitos
- * reclassificados pedem palavra-chave melhor.
+ * O acerto da classificação automática — palavras-chave e chamados parecidos: dos chamados
+ * que ela pôs aqui, quantos ficaram. Muitos reclassificados pedem palavra-chave melhor.
  */
 function classificationSummary({
   classified,

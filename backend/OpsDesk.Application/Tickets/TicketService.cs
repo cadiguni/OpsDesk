@@ -66,6 +66,7 @@ public class TicketService(
             CategoryId = classification?.CategoryId ?? categoryId,
             AutoCategoryId = classification?.CategoryId,
             AutoCategoryKeyword = classification?.Keyword,
+            AutoCategorySimilarTicketCode = classification?.SimilarTicketCode,
             Priority = priority,
             RequesterId = requesterId,
             Status = TicketStatus.Open,

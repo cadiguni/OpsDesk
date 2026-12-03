@@ -81,7 +81,7 @@ public static class TicketQueryExtensions
 
     /// <summary>Eventos de histórico que só a equipe vê.</summary>
     public static readonly TicketHistoryAction[] StaffOnlyHistory =
-        [TicketHistoryAction.TagAdded, TicketHistoryAction.TagRemoved];
+        [TicketHistoryAction.TagAdded, TicketHistoryAction.TagRemoved, TicketHistoryAction.CategoryClassifiedBySimilarTickets];
 
     /// <summary>
     /// Comentários de um chamado já filtrados por visibilidade. Atalho para o caso mais

@@ -66,10 +66,19 @@ public class TicketHistoryInterceptor(ICurrentUser currentUser, IClock clock) : 
                     // Um microssegundo depois da abertura — a precisão do timestamptz — para a
                     // ordem do histórico não depender de desempate. O identificador não serve:
                     // dentro do mesmo milissegundo, o resto do UUID v7 é aleatório.
+                    //
+                    // Pelos parecidos, o valor é o código do chamado mais parecido, e o evento
+                    // é outro porque só a equipe pode vê-lo (TicketQueryExtensions).
                     if (entry.Entity.AutoCategoryId is not null)
                     {
-                        entries.Add(Entry(entry.Entity.Id, TicketHistoryAction.CategoryClassified,
-                            null, entry.Entity.AutoCategoryKeyword, null, now.AddMicroseconds(1)));
+                        var bySimilar = entry.Entity.AutoCategoryKeyword is null
+                                        && entry.Entity.AutoCategorySimilarTicketCode is not null;
+
+                        entries.Add(Entry(entry.Entity.Id,
+                            bySimilar ? TicketHistoryAction.CategoryClassifiedBySimilarTickets : TicketHistoryAction.CategoryClassified,
+                            null,
+                            bySimilar ? entry.Entity.AutoCategorySimilarTicketCode : entry.Entity.AutoCategoryKeyword,
+                            null, now.AddMicroseconds(1)));
                     }
                     break;
 

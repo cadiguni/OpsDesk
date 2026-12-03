@@ -23,6 +23,7 @@ beforeEach(() => {
     categoryId: network.id,
     categoryName: network.name,
     keyword: 'internet',
+    basis: 'Keyword',
   })
 })
 
@@ -81,5 +82,25 @@ describe('sugestão de categoria na abertura', () => {
     await new Promise((resolve) => setTimeout(resolve, 800))
 
     expect(ticketsApi.suggestCategory).not.toHaveBeenCalled()
+  })
+})
+
+describe('sugestão pelos chamados parecidos', () => {
+  it('diz que veio dos parecidos, sem citar chamado nenhum', async () => {
+    vi.mocked(ticketsApi.suggestCategory).mockResolvedValue({
+      categoryId: network.id,
+      categoryName: network.name,
+      keyword: null,
+      basis: 'SimilarTickets',
+    })
+
+    const user = userEvent.setup()
+    renderWithProviders(<NewTicket />, { role: 'Requester' })
+
+    await user.type(screen.getByLabelText('Título'), 'Ponto eletrônico travando')
+
+    const banner = await screen.findByRole('status', {}, { timeout: 2000 })
+    expect(banner).toHaveTextContent('Parece ser Rede')
+    expect(banner).toHaveTextContent('Pelos chamados parecidos já resolvidos.')
   })
 })

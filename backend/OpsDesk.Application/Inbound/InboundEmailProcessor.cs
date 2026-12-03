@@ -38,6 +38,12 @@ public partial class InboundEmailProcessor(
 {
     public const int TitleMaxLength = 200;
 
+    /// <summary>
+    /// Título do chamado de e-mail sem assunto. Fica fora da comparação com os chamados
+    /// parecidos: todos os chamados sem assunto são idênticos entre si.
+    /// </summary>
+    public const string UntitledSubject = "Chamado sem assunto";
+
     public async Task ProcessAsync(Guid inboundId, CancellationToken cancellationToken = default)
     {
         var email = await db.InboundEmails
@@ -158,7 +164,7 @@ public partial class InboundEmailProcessor(
         // 4.7 — chamado novo.
         var title = CleanSubject(email.Subject) is { Length: > 0 } clean
             ? Truncate(clean, TitleMaxLength)
-            : "Chamado sem assunto";
+            : UntitledSubject;
 
         var staged = await ImportAttachmentsAsync(email, requester.Id, cancellationToken);
         var body = ReplaceInlineImages(email.BodyText, staged);
