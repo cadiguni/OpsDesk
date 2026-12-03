@@ -27,6 +27,11 @@ COPY . .
 # padrão quando o valor é nulo — e string vazia depende de o minificador dobrar a expressão
 # para se manter legível no bundle. Com `/` o resultado é o mesmo e não há o que interpretar.
 ENV VITE_API_URL=/
+
+# Commit do código, mostrado ao lado da versão na interface. Opcional: sem ele, só a
+# versão aparece. A pipeline passa o hash, porque o .git não entra no contexto de build.
+ARG SOURCE_REVISION=
+ENV SOURCE_REVISION=$SOURCE_REVISION
 RUN npm run build
 
 FROM nginx:1.29-alpine AS final

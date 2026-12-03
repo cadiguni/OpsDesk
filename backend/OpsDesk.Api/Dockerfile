@@ -5,6 +5,7 @@ WORKDIR /src
 
 # Restore em camada própria: só invalida o cache quando um csproj muda, não a cada
 # alteração de código.
+COPY Directory.Build.props ./
 COPY OpsDesk.Api/OpsDesk.Api.csproj OpsDesk.Api/
 COPY OpsDesk.Application/OpsDesk.Application.csproj OpsDesk.Application/
 COPY OpsDesk.Domain/OpsDesk.Domain.csproj OpsDesk.Domain/
@@ -12,7 +13,12 @@ COPY OpsDesk.Infrastructure/OpsDesk.Infrastructure.csproj OpsDesk.Infrastructure
 RUN dotnet restore OpsDesk.Api/OpsDesk.Api.csproj
 
 COPY . .
-RUN dotnet publish OpsDesk.Api/OpsDesk.Api.csproj -c Release -o /app --no-restore
+
+# Commit do código, que o SDK acrescenta à versão (GET /api/version). O .git não entra no
+# contexto de build, então quem constrói passa o hash; sem ele, só a versão aparece.
+ARG SOURCE_REVISION=
+RUN dotnet publish OpsDesk.Api/OpsDesk.Api.csproj -c Release -o /app --no-restore \
+    -p:SourceRevisionId=$SOURCE_REVISION
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

@@ -10,6 +10,7 @@ import { useSession } from '@/features/auth/session-context'
 import { NotificationBell } from '@/features/notifications/notification-bell'
 import { CHANGE_PASSWORD_PATH } from '@/routes/protected-route'
 import { cn } from '@/lib/utils'
+import { versionLabel } from '@/lib/version'
 
 /** Páginas da área de administração, para o título do cabeçalho. */
 const adminPrefixes = ['/usuarios', '/cargos', '/categorias', '/feriados', '/importacao', '/configuracoes']
@@ -55,6 +56,8 @@ export function AppLayout() {
           <Link to={CHANGE_PASSWORD_PATH} className="text-muted-foreground hover:text-foreground mt-3 inline-flex items-center gap-1.5 text-xs">
             <KeyRound className="size-3.5" /> Trocar senha
           </Link>
+          {/* Para quem dá suporte perguntar "qual versão está aí?" e ter resposta na tela. */}
+          <p className="text-muted-foreground/70 mt-3 font-mono text-[11px]">OpsDesk {versionLabel()}</p>
         </div>}
       </aside>
       <header className="border-b bg-card/95">

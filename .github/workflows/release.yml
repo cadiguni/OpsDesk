@@ -1,0 +1,40 @@
+name: Release
+
+# A cada push na main, o release-please lê os commits desde a última release e mantém
+# aberto um PR "chore: release X.Y.Z" com o número calculado pelos tipos (`feat` sobe o
+# MINOR, `fix` o PATCH, `!` ou `BREAKING CHANGE` o MAJOR), o CHANGELOG.md e a versão nos
+# arquivos listados em release-please-config.json. O merge desse PR cria a tag vX.Y.Z e a
+# release no GitHub. Processo completo em docs/versionamento.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    steps:
+      # Com o GITHUB_TOKEN, o PR de release não dispara o CI (regra do GitHub contra laço
+      # de workflows). O secret RELEASE_PLEASE_TOKEN é opcional: um token de granularidade
+      # fina com Contents e Pull requests em escrita faz o CI rodar no PR de release.
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Resumo
+        if: ${{ steps.release.outputs.release_created }}
+        run: echo "Release ${{ steps.release.outputs.tag_name }} criada." >> "$GITHUB_STEP_SUMMARY"
