@@ -13,6 +13,7 @@ import { EmailSettingsPage } from '@/routes/email-settings'
 import { ForgotPassword } from '@/routes/forgot-password'
 import { GeneralSettingsPage } from '@/routes/general-settings'
 import { SlaSettingsPage } from '@/routes/sla-settings'
+import { TagAdmin } from '@/routes/tag-admin'
 import { HolidayAdmin } from '@/routes/holiday-admin'
 import { InboundEmails } from '@/routes/inbound-emails'
 import { Login } from '@/routes/login'
@@ -56,6 +57,7 @@ export function App() {
                 <Route path="/usuarios" element={<UserAdmin />} />
                 <Route path="/cargos" element={<JobTitleAdmin />} />
                 <Route path="/categorias" element={<CategoryAdmin />} />
+                <Route path="/tags" element={<TagAdmin />} />
                 <Route path="/feriados" element={<HolidayAdmin />} />
                 <Route path="/importacao" element={<TicketImport />} />
                 <Route path="/emails" element={<InboundEmails />} />

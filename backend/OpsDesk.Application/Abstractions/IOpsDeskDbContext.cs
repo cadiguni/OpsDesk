@@ -26,6 +26,10 @@ public interface IOpsDeskDbContext
 
     DbSet<Category> Categories { get; }
 
+    DbSet<Tag> Tags { get; }
+
+    DbSet<TicketTag> TicketTags { get; }
+
     DbSet<JobTitle> JobTitles { get; }
 
     DbSet<TicketComment> TicketComments { get; }
@@ -63,4 +67,11 @@ public interface IOpsDeskDbContext
     DbSet<SpamRule> SpamRules { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Comando SQL parametrizado, para o que o LINQ não expressa numa instrução só — como o
+    /// <c>INSERT … ON CONFLICT DO NOTHING</c> da mescla de tags. Não passa pelos
+    /// interceptores, e não serve para mudar schema (invariante 7).
+    /// </summary>
+    Task<int> ExecuteSqlAsync(FormattableString sql, CancellationToken cancellationToken = default);
 }

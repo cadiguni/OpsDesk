@@ -1,3 +1,4 @@
+import type { TagItem } from '@/features/tags/api'
 import type { TicketPriority, TicketSource, TicketStatus, UserRole } from '@/domain/enums'
 
 export type TicketListItem = {
@@ -17,6 +18,8 @@ export type TicketListItem = {
   resolvedAt: string | null
   updatedAt: string
   source: TicketSource
+  /** Só para a equipe; para o solicitante vem sempre vazia. */
+  tags: TagItem[]
 }
 
 export type TicketDetail = {
@@ -87,6 +90,8 @@ export type TicketQuery = {
   unassigned?: boolean
   overdue?: boolean
   search?: string
+  /** Nome da tag, comparado sem caixa nem acento. O servidor ignora para o solicitante. */
+  tag?: string
   /** Instante inicial, inclusivo. */
   createdFrom?: string
   /** Instante final, exclusivo. */
@@ -120,6 +125,8 @@ export type TicketHistoryAction =
   | 'Cancelled'
   | 'Reopened'
   | 'CategoryClassified'
+  | 'TagAdded'
+  | 'TagRemoved'
 
 export type TicketHistoryEntry = {
   id: string

@@ -60,6 +60,14 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
       return entry.newValue
         ? `Categoria definida automaticamente pela palavra-chave “${entry.newValue}”`
         : 'Categoria definida automaticamente'
+
+    // O nome da tag fica gravado no evento: renomear ou excluir a tag depois não muda o
+    // que aconteceu. Só a equipe recebe esses eventos.
+    case 'TagAdded':
+      return `${author} pôs a tag “${entry.newValue ?? '—'}”`
+
+    case 'TagRemoved':
+      return `${author} tirou a tag “${entry.previousValue ?? '—'}”`
   }
 }
 

@@ -86,6 +86,9 @@ public class Ticket : IHasUpdatedAt
 
     public ICollection<TicketAttachment> Attachments { get; set; } = [];
 
+    /// <summary>Só da equipe: nenhuma leitura destinada ao solicitante as devolve.</summary>
+    public ICollection<TicketTag> Tags { get; set; } = [];
+
     /// <summary>Status finais não contam mais SLA.</summary>
     public bool IsClosedOut => Status is TicketStatus.Resolved or TicketStatus.Closed or TicketStatus.Cancelled;
 

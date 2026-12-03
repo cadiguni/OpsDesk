@@ -42,7 +42,14 @@ public record TicketListItem(
     DateTimeOffset? FirstRespondedAt,
     DateTimeOffset? ResolvedAt,
     DateTimeOffset UpdatedAt,
-    TicketSource Source);
+    TicketSource Source)
+{
+    /// <summary>
+    /// Só para a equipe (README, seção 7.2). Para o solicitante, sempre vazia: o serviço nem
+    /// consulta.
+    /// </summary>
+    public IReadOnlyList<Tags.TagItem> Tags { get; init; } = [];
+}
 
 /// <summary>Chamado completo, para a tela de detalhe (README, seção 13.5).</summary>
 public record TicketDetail(
@@ -101,6 +108,13 @@ public record TicketFilter(
     public DateTimeOffset? CreatedFrom { get; init; }
 
     public DateTimeOffset? CreatedBefore { get; init; }
+
+    /// <summary>
+    /// Nome da tag, comparado pela forma normalizada. Só vale para a equipe: para o
+    /// solicitante é ignorado, porque filtrar os próprios chamados por tag revelaria quais
+    /// têm qual tag.
+    /// </summary>
+    public string? Tag { get; init; }
 }
 
 public enum TicketSort

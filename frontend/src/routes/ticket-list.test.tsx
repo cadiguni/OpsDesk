@@ -2,12 +2,14 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import * as tagsApi from '@/features/tags/api'
 import * as ticketsApi from '@/features/tickets/api'
 import type { TicketListItem } from '@/features/tickets/types'
 import { TicketList } from '@/routes/ticket-list'
 import { locationSearch, renderWithProviders, userOf } from '@/test/render'
 
 vi.mock('@/features/tickets/api')
+vi.mock('@/features/tags/api')
 
 beforeEach(() => {
   vi.mocked(ticketsApi.listTickets).mockReset()
@@ -23,6 +25,7 @@ beforeEach(() => {
   vi.mocked(ticketsApi.listStaff).mockResolvedValue([
     { id: 'tech-2', name: 'Bruno Técnico', role: 'Technician' },
   ])
+  vi.mocked(tagsApi.searchTags).mockResolvedValue([])
 })
 
 /** O filtro da última chamada à API. */
@@ -214,6 +217,7 @@ function listItem(id: string, code: string, overrides: Partial<TicketListItem> =
     resolvedAt: null,
     updatedAt: '2026-09-10T12:00:00Z',
     source: 'Portal',
+    tags: [],
     ...overrides,
   }
 }
@@ -399,5 +403,50 @@ describe('ordenação e página vindas da URL', () => {
     renderWithProviders(<TicketList />, { route: '/chamados?page=5' })
 
     await waitFor(() => expect(locationSearch().get('page')).toBe('3'))
+  })
+})
+
+describe('tags', () => {
+  it('filtra pela tag da URL e mostra o filtro ativo', async () => {
+    renderWithProviders(<TicketList />, { route: '/chamados?tag=vpn' })
+
+    await waitFor(() => expect(lastQuery()).toMatchObject({ tag: 'vpn' }))
+    expect(screen.getByRole('button', { name: /tag: vpn/i })).toBeInTheDocument()
+  })
+
+  it('aplica a tag digitada na URL', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TicketList />, { route: '/chamados' })
+
+    await user.type(await screen.findByLabelText('Tag'), 'impressora{Enter}')
+
+    await waitFor(() => expect(locationSearch().get('tag')).toBe('impressora'))
+    await waitFor(() => expect(lastQuery()).toMatchObject({ tag: 'impressora' }))
+  })
+
+  it('para o solicitante, não oferece o filtro nem repassa a tag da URL', async () => {
+    renderWithProviders(<TicketList />, { role: 'Requester', route: '/chamados?tag=vpn' })
+
+    await waitFor(() => expect(ticketsApi.listTickets).toHaveBeenCalled())
+
+    expect(lastQuery()?.tag).toBeUndefined()
+    expect(screen.queryByLabelText('Tag')).not.toBeInTheDocument()
+    expect(tagsApi.searchTags).not.toHaveBeenCalled()
+  })
+
+  it('mostra as tags no cartão como atalho para o filtro', async () => {
+    vi.mocked(ticketsApi.listTickets).mockResolvedValue({
+      items: [listItem('t1', 'OPS-000001', { tags: [{ id: 'g1', name: 'usuário difícil' }] })],
+      page: 1,
+      pageSize: 25,
+      totalCount: 1,
+      totalPages: 1,
+      hasNextPage: false,
+    })
+
+    renderWithProviders(<TicketList />, { route: '/chamados' })
+
+    const link = await screen.findByRole('link', { name: /usuário difícil/i })
+    expect(link).toHaveAttribute('href', `/chamados?tag=${encodeURIComponent('usuário difícil')}`)
   })
 })
