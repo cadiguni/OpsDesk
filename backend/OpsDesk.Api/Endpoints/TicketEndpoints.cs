@@ -378,7 +378,7 @@ public static class TicketEndpoints
         CategorySuggestionRequest request,
         CategoryClassificationService classifier,
         CancellationToken cancellationToken) =>
-        await classifier.ClassifyAsync(request.Title, request.Description, cancellationToken) is { } suggestion
-            ? TypedResults.Ok(suggestion)
+        await classifier.ClassifyAsync(request.Title, request.Description, cancellationToken) is { } classification
+            ? TypedResults.Ok(CategorySuggestion.From(classification))
             : TypedResults.NoContent();
 }

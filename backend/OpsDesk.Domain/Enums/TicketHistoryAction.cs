@@ -26,6 +26,14 @@ public enum TicketHistoryAction
     CategoryClassified,
 
     /// <summary>
+    /// A categoria foi escolhida pelos chamados parecidos já encerrados (README, seção 7.3),
+    /// porque nenhuma palavra-chave decidiu. Sem autor, e com o código do chamado mais
+    /// parecido em <c>NewValue</c> — por isso só a equipe vê este evento: o código é de um
+    /// chamado de outra pessoa.
+    /// </summary>
+    CategoryClassifiedBySimilarTickets,
+
+    /// <summary>
     /// Tag posta ou tirada, com o nome dela naquele momento em <c>NewValue</c> ou
     /// <c>PreviousValue</c>. Só a equipe vê estes eventos, como vê as tags.
     /// </summary>

@@ -509,7 +509,7 @@ O que a classificação **não** faz:
 
 **Rastro e acerto.** O chamado classificado guarda a categoria e a palavra-chave que decidiram (`AutoCategoryId`, `AutoCategoryKeyword`). O histórico ganha o evento "categoria definida automaticamente pela palavra-chave “wifi”", sem autor, porque quem decidiu foi a regra, e não o remetente. Se a equipe reclassifica o chamado depois, a categoria original continua registrada. A diferença entre as duas é o **acerto** que a tela de categorias mostra: quantos chamados foram classificados em cada categoria e quantos a equipe tirou de lá.
 
-**Tudo roda dentro do OpsDesk**, sem serviço externo. Mandar o texto do chamado a uma IA exigiria chave e contrato em cada instalação, e tiraria da empresa o conteúdo dos chamados. Uma classificação que aprenda com os chamados parecidos, ou que use IA, está em "Em aberto" (seção 18).
+**Tudo roda dentro do OpsDesk**, sem serviço externo. Mandar o texto do chamado a uma IA exigiria chave e contrato em cada instalação, e tiraria da empresa o conteúdo dos chamados. Quando nenhuma palavra-chave decide, entram os chamados parecidos (seção 7.3). A classificação por IA está em "Em aberto" (seção 18).
 
 O catálogo inicial do seed vem com palavras-chave de partida, que o administrador ajusta. A migration `AddCategoryKeywords` aplica as mesmas palavras às categorias iniciais de quem já tinha o catálogo, mas só às que ainda têm o nome original. Categoria renomeada já é do administrador.
 
@@ -525,6 +525,22 @@ Regras:
 * **até 40 caracteres por tag e 20 tags por chamado** (409 acima disso). Pôr de novo uma tag que o chamado já tem não faz nada;
 * **pôr e tirar entram no histórico**, com o autor e o nome da tag (seção 12), e **não notificam ninguém**;
 * **a lista de chamados filtra por tag**, e o filtro fica na URL (`/chamados?tag=vpn`). As tags aparecem no cartão como atalho para esse filtro.
+
+### 7.3 Categoria pelos chamados parecidos
+
+Quando **nenhuma palavra-chave decide** (seção 7.1), o OpsDesk procura chamados já encerrados com título parecido e usa a categoria deles. Vale para os mesmos dois usos: **no e-mail, aplica; no portal, sugere**. É a segunda etapa: palavra-chave encontrada continua decidindo sozinha.
+
+Como decide:
+
+* **compara só o título**, pela semelhança de trigramas do PostgreSQL (`pg_trgm`, a mesma extensão da busca). A descrição fica de fora: num e-mail ela traz assinatura e mensagem citada, que aproximariam chamados sem nada em comum;
+* **só chamados resolvidos ou fechados votam**, de qualquer origem, inclusive os importados. Até ali a equipe já teve a chance de corrigir a categoria; contar os abertos faria a classificação errada de hoje confirmar a de amanhã. Cancelado fica de fora;
+* entram os **dez mais parecidos com semelhança de pelo menos 0,5**. A categoria precisa de **pelo menos três deles e de dois terços** do total. Título genérico — "Problema", "Ajuda" — parece com chamados de toda categoria e não chega a dois terços em nenhuma;
+* **título com menos de dez caracteres não é comparado**, nem o "Chamado sem assunto" do e-mail sem assunto, porque todos eles são idênticos entre si;
+* só categorias **ativas** recebem voto.
+
+O critério é rígido de propósito: no e-mail a categoria é gravada sem ninguém olhar. Na dúvida, o chamado fica na categoria padrão da caixa e a triagem escolhe.
+
+**Rastro.** O chamado guarda a categoria escolhida em `AutoCategoryId`, como na seção 7.1, e o código do chamado mais parecido em `AutoCategorySimilarTicketCode`. O histórico ganha o evento "categoria definida automaticamente pelos chamados parecidos, como OPS-000123", sem autor. **Esse evento só a equipe vê**: o código é de um chamado de outra pessoa. Pelo mesmo motivo, a sugestão do portal diz apenas que veio dos parecidos, sem citar chamado nenhum. O acerto da tela de categorias soma as duas etapas.
 
 ---
 
@@ -762,6 +778,7 @@ Eventos que devem ser registrados:
 * cancelamento do chamado;
 * reabertura do chamado;
 * categoria definida pela classificação automática (seção 7.1), sem autor e com a palavra-chave que decidiu;
+* categoria definida pelos chamados parecidos (seção 7.3), sem autor e com o código do mais parecido. Só a equipe vê esse evento;
 * tag posta ou tirada (seção 7.2), com o nome da tag. Só a equipe vê esses eventos.
 
 Cada item de histórico deve conter:
@@ -1719,11 +1736,13 @@ O caminho está preparado: é uma implementação nova de `IAttachmentStorage` (
 
 **Entregue: tags livres.** Várias por chamado, criadas pela equipe no detalhe com autocompletar, só a equipe vê. Filtro por tag na lista, eventos no histórico, e renomear, mesclar e excluir em `/tags` (seções 7.2 e 13.17).
 
-São as duas primeiras das quatro etapas combinadas para organizar a fila:
+**Entregue: categoria pelos chamados parecidos.** Quando nenhuma palavra-chave decide, a categoria vem dos chamados encerrados com título parecido, com critério rígido: três deles e dois terços dos parecidos. No e-mail aplica, no portal sugere (seção 7.3).
+
+São as três primeiras das quatro etapas combinadas para organizar a fila:
 
 1. classificação por palavras-chave;
 2. tags livres;
-3. sugestão pelos chamados parecidos;
+3. categoria pelos chamados parecidos;
 4. atribuição automática por categoria.
 
 A classificação veio antes da atribuição de propósito: atribuir "Rede para fulano" só acerta se a categoria estiver certa, e antes dela todo chamado por e-mail caía na categoria padrão da caixa.
@@ -1739,7 +1758,6 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Importação do GLPI | a origem já existe no modelo; falta o mapeamento das colunas da exportação |
 | Leitura de caixa por IMAP | só se aparecer caixa fora do Microsoft 365 |
 | Atribuição automática | por categoria, com rodízio como reserva (decidido); falta o que fazer com quem está ausente — férias e folga |
-| Sugestão pelos chamados parecidos | quando as palavras-chave não decidem, sugerir a categoria mais comum entre os chamados com título parecido, pelo índice de trigramas da busca. Falta decidir a semelhança mínima para valer no e-mail |
 | Classificação por IA | fora por ora: tem custo por chamado e manda o texto para fora da empresa, o que pesa em instalação de terceiros. Se voltar, entra como opção do administrador, com as palavras-chave como reserva (seção 7.1) |
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |
 | Base de conhecimento | artigos de solução escritos pela equipe e consultados pelo solicitante antes de abrir chamado. Falta decidir quem publica, se há artigo só para a equipe (a mesma fronteira do comentário interno) e se um chamado resolvido vira rascunho de artigo |

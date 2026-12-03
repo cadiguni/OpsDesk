@@ -6,8 +6,31 @@ namespace OpsDesk.Application.Categories;
 /// <summary>Uma categoria como o classificador a enxerga.</summary>
 public record ClassifiableCategory(Guid Id, string Name, IReadOnlyList<string> Keywords);
 
-/// <summary>A categoria escolhida e a palavra-chave que pesou mais na escolha.</summary>
-public record CategoryClassification(Guid CategoryId, string CategoryName, string Keyword);
+/// <summary>O que decidiu a categoria: uma palavra-chave ou os chamados parecidos.</summary>
+public enum CategoryClassificationBasis
+{
+    Keyword,
+    SimilarTickets
+}
+
+/// <summary>
+/// A categoria escolhida e o porquê: a palavra-chave que pesou mais, ou o código do chamado
+/// encerrado mais parecido. O código é de chamado de terceiro e nunca vai ao solicitante —
+/// a sugestão do portal responde com <see cref="CategorySuggestion"/>, sem ele.
+/// </summary>
+public record CategoryClassification(
+    Guid CategoryId,
+    string CategoryName,
+    string? Keyword,
+    CategoryClassificationBasis Basis = CategoryClassificationBasis.Keyword,
+    string? SimilarTicketCode = null);
+
+/// <summary>A sugestão da abertura pelo portal, para qualquer perfil.</summary>
+public record CategorySuggestion(Guid CategoryId, string CategoryName, string? Keyword, CategoryClassificationBasis Basis)
+{
+    public static CategorySuggestion From(CategoryClassification classification) => new(
+        classification.CategoryId, classification.CategoryName, classification.Keyword, classification.Basis);
+}
 
 /// <summary>
 /// Classificação do chamado pelas palavras-chave das categorias (README, seção 7.1).

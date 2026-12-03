@@ -918,6 +918,11 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(60)")
                         .HasColumnName("auto_category_keyword");
 
+                    b.Property<string>("AutoCategorySimilarTicketCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("auto_category_similar_ticket_code");
+
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid")
                         .HasColumnName("category_id");

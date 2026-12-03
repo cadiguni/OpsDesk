@@ -35,7 +35,7 @@ POST   /api/tickets/{id}/status      POST /api/tickets/{id}/assignment
 POST   /api/tickets/bulk/status   (equipe; até 100 chamados, resultado por chamado)
 POST   /api/tickets/{id}/classification   (prioridade e categoria; prioridade recalcula o SLA)
 GET    /api/categories (?includeInactive, equipe)   GET /api/staff   GET /api/dashboard   GET /api/dashboard/period
-POST   /api/categories/suggestion   (categoria pelas palavras-chave para título e descrição; 204 quando nenhuma decide)
+POST   /api/categories/suggestion   (categoria pelas palavras-chave e, se nenhuma decidir, pelos chamados parecidos encerrados; 204 quando nada decide)
 GET    /api/users  (equipe; busca por nome ou e-mail, para abrir em nome de outra pessoa)
 GET    /api/admin/users           (administrador; ativos e inativos, filtros, paginação)   POST /api/admin/users
 POST   /api/admin/users/{id}/role   POST /api/admin/users/{id}/activation
@@ -266,7 +266,7 @@ Testes de integração usam PostgreSQL real via Testcontainers. Não use o provi
 * **Reabrir retoma o SLA, não o recomeça.** O tempo útil entre a resolução e a reabertura entra como pausa, e `ResolvedAt`/`ClosedAt` só são limpos depois disso — a retomada precisa da data de resolução. A janela de sete dias para chamado fechado mora em `ReopenPolicy`, não no grafo. Ver README, seção 5.9.
 * Chamado cancelado fica fora dos indicadores de SLA.
 * Prioridade nunca é inferida do texto do chamado, nem do assunto de um e-mail. A triagem é da equipe.
-* **Categoria, sim — e só pelo `CategoryClassifier`** (README, seção 7.1). No e-mail ela é aplicada; no portal, só sugerida. A regra de pontuação mora nele: não a replique em serviço, como o cálculo de horas úteis no `IBusinessCalendar`. A migration `AddCategoryKeywords` tem uma cópia das palavras-chave do `DatabaseSeeder` de propósito: migration não muda depois de aplicada, então mudar o seed não deve mudar o que ela faz.
+* **Categoria, sim — e só pelo `CategoryClassifier` e pelo `SimilarTicketVote`** (README, seções 7.1 e 7.3), nessa ordem, pelo `CategoryClassificationService`. No e-mail ela é aplicada; no portal, só sugerida. As regras moram neles: não as replique em serviço, como o cálculo de horas úteis no `IBusinessCalendar`. A migration `AddCategoryKeywords` tem uma cópia das palavras-chave do `DatabaseSeeder` de propósito: migration não muda depois de aplicada, então mudar o seed não deve mudar o que ela faz.
 * **A busca precisa continuar como `EF.Functions.Like(coluna.ToLower(), padrão, "\\")`.** É exatamente a expressão dos índices de trigramas da migration `AddTicketSearchTrigramIndexes`. Trocar por `Contains` vira `strpos`, que nenhum índice atende, e a busca volta a varrer a tabela sem erro nenhum. Há teste conferindo o plano de execução (`TicketSearchTests`).
 * **Processamento em segundo plano age como alguém pelo `IActorScope`.** O e-mail recebido grava comentário em nome do remetente, para histórico, notificação e visibilidade valerem como no portal. A troca vale para a instância do escopo, e cada mensagem roda num escopo próprio. Fora de um escopo dedicado, a troca contaminaria a requisição HTTP que compartilha o `ICurrentUser`.
 * **Criar chamado não notifica, e a importação depende disso.** O `TicketNotificationInterceptor` ignora chamado `Added`. Mudar isso faria uma importação de cinco mil linhas mandar cinco mil e-mails a solicitantes de chamados de anos atrás.
