@@ -255,8 +255,9 @@ public class TicketService(
             .VisibleTo(viewer)
             .OrderBy(h => h.CreatedAt)
 
-            // Abertura e classificação automática nascem no mesmo instante; o identificador
-            // (UUID v7, crescente) desempata na ordem em que foram gravadas.
+            // Só para a ordem ser estável entre duas leituras quando dois eventos têm o mesmo
+            // instante. Não é a ordem de gravação: dentro do mesmo milissegundo, o UUID v7 é
+            // aleatório. Evento que precisa vir depois de outro grava o instante depois dele.
             .ThenBy(h => h.Id)
             .Select(h => new TicketHistoryItem(
                 h.Id,
