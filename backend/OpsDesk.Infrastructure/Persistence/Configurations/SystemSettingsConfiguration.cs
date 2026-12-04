@@ -13,6 +13,8 @@ public class SystemSettingsConfiguration : IEntityTypeConfiguration<SystemSettin
 
         builder.Property(s => s.OrganizationName).HasMaxLength(100);
         builder.Property(s => s.AllowedEmailDomains).HasMaxLength(500);
+        builder.Property(s => s.EmailSignatureTemplate).HasMaxLength(SystemSettings.EmailSignatureTemplateMaxLength);
+        builder.Property(s => s.EmailSignaturePhotoUrl).HasMaxLength(SystemSettings.EmailSignaturePhotoUrlMaxLength);
 
         builder.HasOne<User>()
             .WithMany()

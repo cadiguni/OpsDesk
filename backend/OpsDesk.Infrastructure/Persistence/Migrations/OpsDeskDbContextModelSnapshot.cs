@@ -844,6 +844,20 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
 
+                    b.Property<bool>("EmailSignatureEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email_signature_enabled");
+
+                    b.Property<string>("EmailSignaturePhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("email_signature_photo_url");
+
+                    b.Property<string>("EmailSignatureTemplate")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)")
+                        .HasColumnName("email_signature_template");
+
                     b.Property<bool>("MicrosoftSignInEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("microsoft_sign_in_enabled");

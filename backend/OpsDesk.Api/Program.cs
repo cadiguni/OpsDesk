@@ -211,6 +211,7 @@ try
     app.MapTagEndpoints();
     app.MapJobTitleAdministrationEndpoints();
     app.MapNotificationEndpoints();
+    app.MapSignatureEndpoints();
     app.MapHolidayEndpoints();
     app.MapInboundEmailEndpoints();
     app.MapImportEndpoints();
