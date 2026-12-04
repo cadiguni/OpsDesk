@@ -1796,6 +1796,7 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |
 | Base de conhecimento | artigos de solução escritos pela equipe e consultados pelo solicitante antes de abrir chamado. Falta decidir quem publica, se há artigo só para a equipe (a mesma fronteira do comentário interno) e se um chamado resolvido vira rascunho de artigo |
 | Gerador de assinatura de e-mail | trazer para o portal o gerador que hoje existe separado, reformulado: a assinatura sai dos dados da própria conta (nome, cargo) mais o que for da empresa. Falta decidir quem mantém o modelo — provavelmente o administrador, nas configurações — e se a pessoa pode editar o resultado |
+| Interface em outros idiomas (inglês, para começar) | hoje todo texto da interface, das mensagens da API e dos e-mails está em português direto no código. Falta decidir se o idioma é por pessoa (escolhido no perfil) ou por instalação, se os e-mails ao solicitante seguem o idioma dele, e como ficam os textos que o administrador escreve (categorias, palavras-chave, modelos), que continuariam num idioma só |
 
 ---
 
