@@ -12,8 +12,9 @@ import type { TicketHistoryEntry } from '@/features/tickets/types'
  * O backend guarda o valor cru — `"Open"`, `"InProgress"`, ou um identificador quando o
  * campo é categoria ou responsável. Guardar o identificador em vez do nome é deliberado:
  * nome de categoria pode ser editado depois, e o histórico passaria a mentir. A tradução
- * para algo legível acontece aqui, e para os identificadores a interface mostra o evento
- * sem tentar resolvê-los — resolver exigiria uma consulta por linha do histórico.
+ * para algo legível acontece aqui. Nos eventos de responsável o servidor já manda o nome
+ * atual da pessoa (`previousValueName`/`newValueName`), resolvido numa consulta só; a
+ * categoria continua sem resolver.
  */
 export function describeHistoryEntry(entry: TicketHistoryEntry): string {
   const author = entry.changedByName ?? 'Sistema'
@@ -32,10 +33,17 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
       return `${author} mudou a categoria`
 
     case 'TechnicianAssigned':
-      return `${author} definiu o responsável`
+      if (!entry.newValueName) {
+        return `${author} definiu o responsável`
+      }
+      return entry.previousValueName
+        ? `${author} trocou o responsável de ${entry.previousValueName} para ${entry.newValueName}`
+        : `${author} definiu ${entry.newValueName} como responsável`
 
     case 'TechnicianUnassigned':
-      return `${author} removeu o responsável`
+      return entry.previousValueName
+        ? `${author} removeu ${entry.previousValueName} como responsável`
+        : `${author} removeu o responsável`
 
     case 'CommentAdded':
       return `${author} comentou`
@@ -72,13 +80,16 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
     case 'TagAdded':
       return `${author} pôs a tag “${entry.newValue ?? '—'}”`
 
-    // Sem autor: quem escolheu foi a regra (README, 10.1). O responsável é um identificador,
-    // como em TechnicianAssigned, e não é resolvido aqui.
+    // Sem autor: quem escolheu foi a regra (README, 10.1).
     case 'AutoAssignedByCategory':
-      return 'Responsável definido automaticamente, pelo rodízio da categoria'
+      return entry.newValueName
+        ? `${entry.newValueName} definido automaticamente como responsável, pelo rodízio da categoria`
+        : 'Responsável definido automaticamente, pelo rodízio da categoria'
 
     case 'AutoAssignedByRotation':
-      return 'Responsável definido automaticamente, pelo rodízio da equipe'
+      return entry.newValueName
+        ? `${entry.newValueName} definido automaticamente como responsável, pelo rodízio da equipe`
+        : 'Responsável definido automaticamente, pelo rodízio da equipe'
 
     case 'TagRemoved':
       return `${author} tirou a tag “${entry.previousValue ?? '—'}”`

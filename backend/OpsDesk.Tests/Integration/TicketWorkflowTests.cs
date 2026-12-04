@@ -897,6 +897,28 @@ public class TicketWorkflowTests(PostgresFixture fixture) : TicketTestBase(fixtu
         var entry = Assert.Single(history, h => h.Action == TicketHistoryAction.TechnicianAssigned);
 
         Assert.Equal(world.TechnicianId.ToString(), entry.NewValue);
+        Assert.Equal("Usuário Technician", entry.NewValueName);
+    }
+
+    [Fact]
+    public async Task Troca_e_remocao_de_responsavel_trazem_os_nomes_no_historico()
+    {
+        var world = await SetUpAsync();
+        var ticket = await OpenTicketAsync(world);
+
+        await AssignAsync(world.Manager, ticket, world.TechnicianId);
+        await AssignAsync(world.Manager, ticket, world.OtherTechnicianId);
+        await AssignAsync(world.Manager, ticket, null);
+
+        var history = await HistoryAsync(world.Manager, ticket);
+        var swap = history.Last(h => h.Action == TicketHistoryAction.TechnicianAssigned);
+        var removal = Assert.Single(history, h => h.Action == TicketHistoryAction.TechnicianUnassigned);
+
+        Assert.Equal("Usuário Technician", swap.PreviousValueName);
+        Assert.NotNull(swap.NewValueName);
+        Assert.NotEqual(swap.PreviousValueName, swap.NewValueName);
+        Assert.Equal(swap.NewValueName, removal.PreviousValueName);
+        Assert.Null(removal.NewValueName);
     }
 
     [Fact]
