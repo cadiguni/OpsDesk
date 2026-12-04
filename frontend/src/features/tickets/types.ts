@@ -147,6 +147,9 @@ export type TicketHistoryEntry = {
   changedById: string | null
   changedByName: string | null
   createdAt: string
+  /** Nome da pessoa em previousValue/newValue, só nos eventos de responsável. */
+  previousValueName?: string | null
+  newValueName?: string | null
 }
 
 export type StaffOption = {

@@ -174,7 +174,14 @@ public record TicketHistoryItem(
     string? NewValue,
     Guid? ChangedById,
     string? ChangedByName,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    /// <summary>Nome da pessoa em <see cref="PreviousValue"/>, nos eventos de responsável.</summary>
+    public string? PreviousValueName { get; init; }
+
+    /// <summary>Nome da pessoa em <see cref="NewValue"/>, nos eventos de responsável.</summary>
+    public string? NewValueName { get; init; }
+}
 
 /// <summary>Técnico ou gestor disponível para receber chamado.</summary>
 /// <param name="AbsentUntil">Ausente até este instante, exclusivo; nulo para quem está trabalhando.</param>

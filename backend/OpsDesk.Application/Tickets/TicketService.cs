@@ -303,8 +303,51 @@ public class TicketService(
     /// Segue a visibilidade do chamado: lista vazia quando o chamado não é visível, o que é
     /// indistinguível de um chamado sem histórico.
     /// </summary>
-    public Task<List<TicketHistoryItem>> ListHistoryAsync(
-        Guid ticketId, TicketViewer viewer, CancellationToken cancellationToken = default) =>
+    public async Task<List<TicketHistoryItem>> ListHistoryAsync(
+        Guid ticketId, TicketViewer viewer, CancellationToken cancellationToken = default)
+    {
+        var items = await QueryHistory(ticketId, viewer).ToListAsync(cancellationToken);
+
+        // O evento de responsável guarda o identificador (o nome da pessoa pode mudar). O nome
+        // é resolvido aqui, numa consulta só para o histórico inteiro, e não por linha.
+        var assigneeIds = items
+            .Where(h => AssignmentActions.Contains(h.Action))
+            .SelectMany(h => new[] { h.PreviousValue, h.NewValue })
+            .Select(value => Guid.TryParse(value, out var id) ? id : (Guid?)null)
+            .OfType<Guid>()
+            .Distinct()
+            .ToList();
+
+        if (assigneeIds.Count == 0)
+        {
+            return items;
+        }
+
+        var names = await db.Users
+            .AsNoTracking()
+            .Where(u => assigneeIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id.ToString(), u => u.Name, cancellationToken);
+
+        return items
+            .Select(h => AssignmentActions.Contains(h.Action)
+                ? h with
+                {
+                    PreviousValueName = h.PreviousValue is { } previous ? names.GetValueOrDefault(previous) : null,
+                    NewValueName = h.NewValue is { } next ? names.GetValueOrDefault(next) : null,
+                }
+                : h)
+            .ToList();
+    }
+
+    private static readonly HashSet<TicketHistoryAction> AssignmentActions =
+    [
+        TicketHistoryAction.TechnicianAssigned,
+        TicketHistoryAction.TechnicianUnassigned,
+        TicketHistoryAction.AutoAssignedByCategory,
+        TicketHistoryAction.AutoAssignedByRotation,
+    ];
+
+    private IQueryable<TicketHistoryItem> QueryHistory(Guid ticketId, TicketViewer viewer) =>
         db.TicketHistory
             .AsNoTracking()
             .Where(h => h.TicketId == ticketId)
@@ -322,8 +365,7 @@ public class TicketService(
                 h.NewValue,
                 h.ChangedById,
                 h.ChangedBy == null ? null : h.ChangedBy.Name,
-                h.CreatedAt))
-            .ToListAsync(cancellationToken);
+                h.CreatedAt));
 
     /// <summary>
     /// Categorias para os seletores. <paramref name="includeInactive"/> serve ao filtro da

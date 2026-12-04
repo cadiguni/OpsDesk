@@ -897,6 +897,36 @@ public class TicketWorkflowTests(PostgresFixture fixture) : TicketTestBase(fixtu
         var entry = Assert.Single(history, h => h.Action == TicketHistoryAction.TechnicianAssigned);
 
         Assert.Equal(world.TechnicianId.ToString(), entry.NewValue);
+        Assert.Equal("Usuário Technician", entry.NewValueName);
+    }
+
+    [Fact]
+    public async Task Troca_e_remocao_de_responsavel_trazem_os_nomes_no_historico()
+    {
+        var world = await SetUpAsync();
+        var ticket = await OpenTicketAsync(world);
+
+        // Os dois técnicos nascem com o mesmo nome ("Usuário Technician"): sem distingui-los,
+        // o teste não saberia dizer se o nome veio do identificador certo.
+        await using (var db = Fixture.CreateContext())
+        {
+            await db.Users
+                .Where(u => u.Id == world.OtherTechnicianId)
+                .ExecuteUpdateAsync(set => set.SetProperty(u => u.Name, "Outra Técnica"));
+        }
+
+        await AssignAsync(world.Manager, ticket, world.TechnicianId);
+        await AssignAsync(world.Manager, ticket, world.OtherTechnicianId);
+        await AssignAsync(world.Manager, ticket, null);
+
+        var history = await HistoryAsync(world.Manager, ticket);
+        var swap = history.Last(h => h.Action == TicketHistoryAction.TechnicianAssigned);
+        var removal = Assert.Single(history, h => h.Action == TicketHistoryAction.TechnicianUnassigned);
+
+        Assert.Equal("Usuário Technician", swap.PreviousValueName);
+        Assert.Equal("Outra Técnica", swap.NewValueName);
+        Assert.Equal("Outra Técnica", removal.PreviousValueName);
+        Assert.Null(removal.NewValueName);
     }
 
     [Fact]
