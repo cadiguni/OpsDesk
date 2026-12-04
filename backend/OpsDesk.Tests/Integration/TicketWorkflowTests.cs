@@ -906,6 +906,15 @@ public class TicketWorkflowTests(PostgresFixture fixture) : TicketTestBase(fixtu
         var world = await SetUpAsync();
         var ticket = await OpenTicketAsync(world);
 
+        // Os dois técnicos nascem com o mesmo nome ("Usuário Technician"): sem distingui-los,
+        // o teste não saberia dizer se o nome veio do identificador certo.
+        await using (var db = Fixture.CreateContext())
+        {
+            await db.Users
+                .Where(u => u.Id == world.OtherTechnicianId)
+                .ExecuteUpdateAsync(set => set.SetProperty(u => u.Name, "Outra Técnica"));
+        }
+
         await AssignAsync(world.Manager, ticket, world.TechnicianId);
         await AssignAsync(world.Manager, ticket, world.OtherTechnicianId);
         await AssignAsync(world.Manager, ticket, null);
@@ -915,9 +924,8 @@ public class TicketWorkflowTests(PostgresFixture fixture) : TicketTestBase(fixtu
         var removal = Assert.Single(history, h => h.Action == TicketHistoryAction.TechnicianUnassigned);
 
         Assert.Equal("Usuário Technician", swap.PreviousValueName);
-        Assert.NotNull(swap.NewValueName);
-        Assert.NotEqual(swap.PreviousValueName, swap.NewValueName);
-        Assert.Equal(swap.NewValueName, removal.PreviousValueName);
+        Assert.Equal("Outra Técnica", swap.NewValueName);
+        Assert.Equal("Outra Técnica", removal.PreviousValueName);
         Assert.Null(removal.NewValueName);
     }
 
