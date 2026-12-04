@@ -119,7 +119,9 @@ export function UserAdmin() {
           />
         </form>
 
-        <label className="grid gap-1.5 text-xs font-medium">
+        {/* Larguras fixas: com a largura pelo conteúdo, cada linha alinhava os seletores e
+            os botões num lugar diferente, conforme o perfil e o cargo de cada pessoa. */}
+        <label className="grid w-44 gap-1.5 text-xs font-medium">
           Perfil
           <Select value={roleFilter ?? ''} onChange={(event) => update({ role: event.target.value })}>
             <option value="">Todos</option>
@@ -546,7 +548,7 @@ function UserRow({ user, jobTitles }: { user: ManagedUser; jobTitles: JobTitleOp
           </Select>
         </label>
 
-        <label className="grid gap-1.5 text-xs font-medium">
+        <label className="grid w-44 gap-1.5 text-xs font-medium">
           Cargo
           <JobTitleSelect
             jobTitles={jobTitles}
@@ -565,7 +567,7 @@ function UserRow({ user, jobTitles }: { user: ManagedUser; jobTitles: JobTitleOp
         <Button
           variant={user.isActive ? 'outline' : 'default'}
           size="sm"
-          className="self-end"
+          className="w-24 self-end"
           disabled={isSelf || pending || (user.isActive && hasOpenTickets)}
           title={user.isActive && hasOpenTickets ? 'Reatribua os chamados em aberto antes de desativar.' : undefined}
           onClick={onToggleActive}
@@ -573,17 +575,21 @@ function UserRow({ user, jobTitles }: { user: ManagedUser; jobTitles: JobTitleOp
           {user.isActive ? 'Desativar' : 'Reativar'}
         </Button>
 
-        {!user.isActive && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-destructive self-end"
-            disabled={isSelf || pending}
-            onClick={onDelete}
-          >
-            <Trash2 /> Excluir
-          </Button>
-        )}
+        {/* O espaço do Excluir existe mesmo na conta ativa, para os botões seguintes não
+            mudarem de lugar entre uma linha e outra. */}
+        <div className="flex w-24 self-end">
+          {!user.isActive && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+              disabled={isSelf || pending}
+              onClick={onDelete}
+            >
+              <Trash2 /> Excluir
+            </Button>
+          )}
+        </div>
 
         <Button
           variant="ghost"
