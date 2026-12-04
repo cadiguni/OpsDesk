@@ -9,6 +9,7 @@ export function SettingsTabs() {
       <Tab to="/configuracoes/geral">Geral</Tab>
       <Tab to="/configuracoes/sla">SLA</Tab>
       <Tab to="/configuracoes/email">E-mail</Tab>
+      <Tab to="/configuracoes/assinatura">Assinatura</Tab>
     </nav>
   )
 }

@@ -1,5 +1,5 @@
 ﻿import { useRef, type MouseEvent, type ReactNode } from 'react'
-import { BriefcaseBusiness, CalendarDays, CalendarOff, FileUp, Headphones, Inbox, KeyRound, LayoutDashboard, LogOut, Plus, Settings, Tag, Tags, Ticket, Users } from 'lucide-react'
+import { BriefcaseBusiness, CalendarDays, CalendarOff, FileUp, Headphones, Inbox, KeyRound, LayoutDashboard, LogOut, PenLine, Plus, Settings, Tag, Tags, Ticket, Users } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { ThemeSelect } from '@/components/theme-select'
@@ -8,6 +8,7 @@ import { userRoleLabels } from '@/domain/enums'
 import { usePublicOptions } from '@/features/auth/options'
 import { useSession } from '@/features/auth/session-context'
 import { NotificationBell } from '@/features/notifications/notification-bell'
+import { useMySignature } from '@/features/signature/queries'
 import { CHANGE_PASSWORD_PATH } from '@/routes/protected-route'
 import { cn } from '@/lib/utils'
 import { versionLabel } from '@/lib/version'
@@ -22,6 +23,7 @@ export function AppLayout() {
   const organization = usePublicOptions().data?.organizationName ?? 'OpsDesk'
   const inAdmin = adminPrefixes.some((prefix) => location.pathname.startsWith(prefix))
   const onLogoClick = useSecretClicks('/arquibancada')
+  const signatureEnabled = useMySignature().data?.enabled ?? false
 
   return (
     <div className="min-h-dvh bg-background md:pl-56">
@@ -58,6 +60,11 @@ export function AppLayout() {
           <Link to={CHANGE_PASSWORD_PATH} className="text-muted-foreground hover:text-foreground mt-3 inline-flex items-center gap-1.5 text-xs">
             <KeyRound className="size-3.5" /> Trocar senha
           </Link>
+          {signatureEnabled && (
+            <Link to="/assinatura" className="text-muted-foreground hover:text-foreground mt-2 flex items-center gap-1.5 text-xs">
+              <PenLine className="size-3.5" /> Minha assinatura
+            </Link>
+          )}
           {/* Para quem dá suporte perguntar "qual versão está aí?" e ter resposta na tela. */}
           <p className="text-muted-foreground/70 mt-3 font-mono text-[11px]">OpsDesk {versionLabel()}</p>
         </div>}

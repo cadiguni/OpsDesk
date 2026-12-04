@@ -19,6 +19,7 @@ using OpsDesk.Application.Import;
 using OpsDesk.Application.Inbound;
 using OpsDesk.Application.Notifications;
 using OpsDesk.Application.Settings;
+using OpsDesk.Application.Signatures;
 using OpsDesk.Application.Sla;
 using OpsDesk.Application.Staff;
 using OpsDesk.Application.Tags;
@@ -131,6 +132,7 @@ public static class DependencyInjection
         services.AddScoped<PasswordResetService>();
         services.AddScoped<SystemSettingsService>();
         services.AddScoped<SlaPolicyAdministrationService>();
+        services.AddScoped<EmailSignatureService>();
         services.AddScoped<TicketService>();
         services.AddSingleton<ReopenPolicy>();
         services.AddScoped<TicketCommentService>();

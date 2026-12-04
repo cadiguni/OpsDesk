@@ -1072,7 +1072,7 @@ Só administrador. Os feriados de um ano, com navegação entre anos, ligados e 
 
 ### 13.12 Configurações
 
-Só administrador, em três abas.
+Só administrador, em quatro abas.
 
 **Geral:**
 
@@ -1085,6 +1085,8 @@ Só administrador, em três abas.
 **SLA:** os prazos de resposta e de resolução de cada prioridade, em horas úteis (seção 8), com o equivalente em dias úteis ao lado. Cada prazo vai de 1 a 2.500 horas, e o de resolução não pode ser menor que o de resposta. O prazo novo vale para o chamado aberto dali em diante e para a reclassificação de prioridade, que recalcula pela tabela vigente (seção 7). O chamado em andamento fica com o prazo com que nasceu: mudar a regra no meio dele faria vencer de uma vez chamados que estavam no prazo quando a equipe os priorizou.
 
 **E-mail:** envio pelo Microsoft Graph e caixas monitoradas — ver seção 18, versão 1.2, e [docs/integracao-email.md](docs/integracao-email.md).
+
+**Assinatura:** liga o gerador de assinatura de e-mail (seção 13.19), o endereço da foto de cada pessoa e o modelo, com prévia montada com os dados de quem configura. Desligado por padrão.
 
 Toda mudança de configuração é auditada: quem, o quê e quando, nunca o valor de um secret.
 
@@ -1180,6 +1182,18 @@ Nenhuma das três reescreve o histórico dos chamados: o evento guarda o nome da
 ### 13.18 Ausências
 
 Da equipe, em `/ausencias`. Lista a equipe com quem está ausente e até quando, porque é ela que diz para quem passar um chamado. Cada pessoa marca, muda ou encerra a própria ausência, em "Minha ausência"; o administrador faz o mesmo com a de qualquer um. Regras na seção 10.1.
+
+### 13.19 Minha assinatura
+
+Gerador de assinatura de e-mail, em `/assinatura`, para qualquer perfil, com o link abaixo de "Trocar senha" no menu. Só aparece quando o administrador o liga, na aba Assinatura das configurações.
+
+A assinatura sai dos dados da própria conta — nome, cargo e e-mail — e do nome da organização, aplicados ao modelo do administrador. **Não há o que a pessoa preencher nem editar:** nome e cargo são cadastro do administrador, em Usuários, e é isso que mantém as assinaturas iguais entre colegas. Conta sem cargo recebe a assinatura sem ele, com o aviso de quem cadastra. A tela copia a assinatura como HTML, que é o que o campo de assinatura do Outlook e do Gmail aceita ao colar, ou baixa um arquivo `.html`, e explica o passo a passo. **Nada é enviado por e-mail.**
+
+**A foto é configuração, e não código.** O administrador informa o endereço da foto de cada pessoa com `{usuario}` no lugar do login — a parte do e-mail antes da arroba —, como `https://empresa.com/fotos/{usuario}.png`. O endereço precisa ser completo, em `https://`, porque a assinatura é lida fora da empresa, e `{usuario}` é o único campo aceito nele. O login entra com escape de URL. Sem endereço, a assinatura sai sem foto.
+
+O modelo é HTML com estilo em linha e sete campos: `{nome}`, `{cargo}`, `{email}`, `{usuario}`, `{organizacao}`, `{foto}` — a imagem pronta, ou nada sem endereço de foto — e `{endereco_foto}`, só o endereço, para quem quer montar a própria `<img>`. Os valores entram com escape de HTML. Campo desconhecido e `<script>` são recusados ao gravar, para não saírem literais na assinatura de todo mundo. Sem modelo gravado vale o padrão do produto, sem marca de empresa nenhuma, com a foto quando há endereço; logotipo, telefone e redes sociais ficam no modelo de cada instalação.
+
+A prévia é um iframe com `sandbox` vazio: o HTML do modelo não roda script nem enxerga a sessão. A CSP aceita imagem de qualquer endereço `https:`, para a foto e o logotipo do modelo aparecerem na prévia.
 
 ---
 
@@ -1782,6 +1796,8 @@ São as quatro etapas combinadas para organizar a fila:
 
 A classificação veio antes da atribuição de propósito: atribuir "Rede para fulano" só acerta se a categoria estiver certa, e antes dela todo chamado por e-mail caía na categoria padrão da caixa.
 
+**Entregue: gerador de assinatura de e-mail.** Substitui o gerador que existia separado. A assinatura sai dos dados da conta e do modelo do administrador, que liga o gerador nas configurações; a pessoa copia ou baixa, sem nada enviado por e-mail e sem campo para editar (seção 13.19).
+
 ### Em aberto
 
 O que ficou para depois, com o que precisa ser decidido antes:
@@ -1795,7 +1811,6 @@ O que ficou para depois, com o que precisa ser decidido antes:
 | Classificação por IA | fora por ora: tem custo por chamado e manda o texto para fora da empresa, o que pesa em instalação de terceiros. Se voltar, entra como opção do administrador, com as palavras-chave como reserva (seção 7.1) |
 | Imagem do frontend com endereço de API em tempo de execução | só quando existir topologia com SPA e API em domínios separados ("Primeira execução", acima) |
 | Base de conhecimento | artigos de solução escritos pela equipe e consultados pelo solicitante antes de abrir chamado. Falta decidir quem publica, se há artigo só para a equipe (a mesma fronteira do comentário interno) e se um chamado resolvido vira rascunho de artigo |
-| Gerador de assinatura de e-mail | trazer para o portal o gerador que hoje existe separado, reformulado: a assinatura sai dos dados da própria conta (nome, cargo) mais o que for da empresa. Falta decidir quem mantém o modelo — provavelmente o administrador, nas configurações — e se a pessoa pode editar o resultado |
 | Interface em outros idiomas (inglês, para começar) | hoje todo texto da interface, das mensagens da API e dos e-mails está em português direto no código. Falta decidir se o idioma é por pessoa (escolhido no perfil) ou por instalação, se os e-mails ao solicitante seguem o idioma dele, e como ficam os textos que o administrador escreve (categorias, palavras-chave, modelos), que continuariam num idioma só |
 
 ---

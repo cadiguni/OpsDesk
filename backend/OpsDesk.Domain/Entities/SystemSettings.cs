@@ -11,6 +11,10 @@ public class SystemSettings : IHasUpdatedAt
 
     public const string DefaultOrganizationName = "OpsDesk";
 
+    public const int EmailSignatureTemplateMaxLength = 20_000;
+
+    public const int EmailSignaturePhotoUrlMaxLength = 500;
+
     public int Id { get; set; } = SingletonId;
 
     /// <summary>Nome exibido no portal e nos e-mails. Nulo usa o nome do produto.</summary>
@@ -41,6 +45,26 @@ public class SystemSettings : IHasUpdatedAt
     /// muda o que acontece com todo chamado novo, e é decisão de quem administra.
     /// </summary>
     public bool AutoAssignmentEnabled { get; set; }
+
+    /// <summary>
+    /// Gerador de assinatura de e-mail em "Minha assinatura" (README, seção 13.19). Desligado
+    /// por padrão: a assinatura leva o nome da organização, e quem decide oferecê-la é o
+    /// administrador.
+    /// </summary>
+    public bool EmailSignatureEnabled { get; set; }
+
+    /// <summary>
+    /// Modelo HTML da assinatura, com os campos entre chaves (<c>{nome}</c>, <c>{cargo}</c>…).
+    /// Nulo usa o modelo padrão do produto, que não leva marca de empresa nenhuma.
+    /// </summary>
+    public string? EmailSignatureTemplate { get; set; }
+
+    /// <summary>
+    /// Endereço da foto de cada pessoa na assinatura, com <c>{usuario}</c> no lugar do login —
+    /// por exemplo <c>https://empresa.com/fotos/{usuario}.png</c>. Fica aqui, e não no código nem
+    /// no modelo padrão, porque é de cada instalação. Nulo: assinatura sem foto.
+    /// </summary>
+    public string? EmailSignaturePhotoUrl { get; set; }
 
     public Guid? UpdatedById { get; set; }
 
