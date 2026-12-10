@@ -23,13 +23,15 @@ beforeEach(() => {
     isDefaultTemplate: true,
     defaultTemplate,
     photoUrl: null,
+    verticalOffset: 0,
   })
-  vi.mocked(signatureApi.updateSignatureSettings).mockImplementation(async ({ enabled, template, photoUrl }) => ({
+  vi.mocked(signatureApi.updateSignatureSettings).mockImplementation(async ({ enabled, template, photoUrl, verticalOffset }) => ({
     enabled,
     template: template ?? defaultTemplate,
     isDefaultTemplate: template === defaultTemplate,
     defaultTemplate,
     photoUrl,
+    verticalOffset,
   }))
   vi.mocked(signatureApi.previewSignature).mockImplementation(async ({ template, photoUrl }) =>
     template.replace('{nome}', 'Pessoa Manager').replace('{endereco_foto}', photoUrl?.replace('{usuario}', 'manager') ?? ''),
@@ -51,6 +53,7 @@ describe('configuração da assinatura', () => {
       enabled: true,
       template: '<i>{nome}</i>',
       photoUrl: null,
+      verticalOffset: 0,
     })
     expect(await screen.findByRole('status')).toHaveTextContent('Minha assinatura')
   })
@@ -68,7 +71,7 @@ describe('configuração da assinatura', () => {
     await user.type(template, '<u>{{nome}</u>')
     await user.click(screen.getByRole('button', { name: 'Pré-visualizar' }))
 
-    expect(vi.mocked(signatureApi.previewSignature).mock.lastCall?.[0]).toEqual({ template: '<u>{nome}</u>', photoUrl: null })
+    expect(vi.mocked(signatureApi.previewSignature).mock.lastCall?.[0]).toEqual({ template: '<u>{nome}</u>', photoUrl: null, verticalOffset: 0 })
     expect(await screen.findByTitle('Prévia da assinatura')).toHaveAttribute(
       'srcdoc',
       expect.stringContaining('<u>Pessoa Manager</u>'),
@@ -100,7 +103,26 @@ describe('configuração da assinatura', () => {
       enabled: false,
       template: '<img src="{endereco_foto}">',
       photoUrl: 'https://empresa.com/fotos/{usuario}.gif',
+      verticalOffset: 0,
     })
+  })
+
+  it('grava o ajuste vertical padrão e avisa quando o modelo não o usa', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SignatureSettingsPage />, { role: 'Manager', route: '/configuracoes/assinatura' })
+
+    expect(await screen.findByText(/O modelo não usa \{ajuste_vertical\}/)).toBeInTheDocument()
+
+    const template = screen.getByLabelText('Modelo da assinatura')
+    await user.clear(template)
+    await user.type(template, '<td style="padding-top: {{ajuste_vertical}px">{{nome}</td>')
+    const offset = screen.getByLabelText('Ajuste vertical padrão, em pixels')
+    await user.clear(offset)
+    await user.type(offset, '50')
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(screen.queryByText(/O modelo não usa \{ajuste_vertical\}/)).not.toBeInTheDocument()
+    expect(vi.mocked(signatureApi.updateSignatureSettings).mock.lastCall?.[0]).toMatchObject({ verticalOffset: 50 })
   })
 
   it('restaura o modelo padrão', async () => {

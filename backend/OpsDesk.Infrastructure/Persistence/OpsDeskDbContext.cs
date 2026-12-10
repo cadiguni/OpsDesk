@@ -47,6 +47,8 @@ public class OpsDeskDbContext(DbContextOptions<OpsDeskDbContext> options)
 
     public DbSet<SystemSettings> SystemSettings => Set<SystemSettings>();
 
+    public DbSet<EmailSignatureAdjustment> EmailSignatureAdjustments => Set<EmailSignatureAdjustment>();
+
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
 
     public DbSet<UserAuditEntry> UserAudit => Set<UserAuditEntry>();

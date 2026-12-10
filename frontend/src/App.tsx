@@ -25,6 +25,7 @@ import { Notifications } from '@/routes/notifications'
 import { CHANGE_PASSWORD_PATH, ProtectedRoute } from '@/routes/protected-route'
 import { Register } from '@/routes/register'
 import { ResetPassword } from '@/routes/reset-password'
+import { SignatureGeneratorPage } from '@/routes/signature-generator'
 import { SignatureSettingsPage } from '@/routes/signature-settings'
 import { TicketDetail } from '@/routes/ticket-detail'
 import { TicketImport } from '@/routes/ticket-import'
@@ -70,6 +71,7 @@ export function App() {
                 <Route path="/configuracoes/email" element={<EmailSettingsPage />} />
                 <Route path="/configuracoes/assinatura" element={<SignatureSettingsPage />} />
                 <Route path="/assinatura" element={<MySignature />} />
+                <Route path="/assinaturas" element={<SignatureGeneratorPage />} />
                 <Route path="/ausencias" element={<StaffAbsence />} />
                 <Route path="/notificacoes" element={<Notifications />} />
                 {/* Sem link em menu nenhum, de propósito: ver routes/arquibancada.tsx. */}

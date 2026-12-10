@@ -1086,7 +1086,7 @@ Só administrador, em quatro abas.
 
 **E-mail:** envio pelo Microsoft Graph e caixas monitoradas — ver seção 18, versão 1.2, e [docs/integracao-email.md](docs/integracao-email.md).
 
-**Assinatura:** liga o gerador de assinatura de e-mail (seção 13.19), o endereço da foto de cada pessoa e o modelo, com prévia montada com os dados de quem configura. Desligado por padrão.
+**Assinatura:** liga o gerador de assinatura de e-mail (seções 13.19 e 13.20), o endereço da foto de cada pessoa, o ajuste vertical padrão e o modelo, com prévia montada com os dados de quem configura. Desligado por padrão.
 
 Toda mudança de configuração é auditada: quem, o quê e quando, nunca o valor de um secret.
 
@@ -1187,13 +1187,28 @@ Da equipe, em `/ausencias`. Lista a equipe com quem está ausente e até quando,
 
 Gerador de assinatura de e-mail, em `/assinatura`, para qualquer perfil, com o link abaixo de "Trocar senha" no menu. Só aparece quando o administrador o liga, na aba Assinatura das configurações.
 
-A assinatura sai dos dados da própria conta — nome, cargo e e-mail — e do nome da organização, aplicados ao modelo do administrador. **Não há o que a pessoa preencher nem editar:** nome e cargo são cadastro do administrador, em Usuários, e é isso que mantém as assinaturas iguais entre colegas. Conta sem cargo recebe a assinatura sem ele, com o aviso de quem cadastra. A tela copia a assinatura como HTML, que é o que o campo de assinatura do Outlook e do Gmail aceita ao colar, ou baixa um arquivo `.html`, e explica o passo a passo. **Nada é enviado por e-mail.**
+A assinatura sai dos dados da própria conta — nome, cargo e e-mail — e do nome da organização, aplicados ao modelo do administrador, com a correção que a equipe tenha gravado para a pessoa (seção 13.20). **Não há o que a pessoa preencher nem editar:** nome e cargo são cadastro do administrador, em Usuários, e é isso que mantém as assinaturas iguais entre colegas. Conta sem cargo recebe a assinatura sem ele, com o aviso de pedir a correção à equipe. A tela copia a assinatura como HTML, que é o que o campo de assinatura do Outlook e do Gmail aceita ao colar, ou baixa um arquivo `.html`, e explica o passo a passo. **Nada é enviado por e-mail.**
 
 **A foto é configuração, e não código.** O administrador informa o endereço da foto de cada pessoa com `{usuario}` no lugar do login — a parte do e-mail antes da arroba —, como `https://empresa.com/fotos/{usuario}.png`. O endereço precisa ser completo, em `https://`, porque a assinatura é lida fora da empresa, e `{usuario}` é o único campo aceito nele. O login entra com escape de URL. Sem endereço, a assinatura sai sem foto.
 
-O modelo é HTML com estilo em linha e sete campos: `{nome}`, `{cargo}`, `{email}`, `{usuario}`, `{organizacao}`, `{foto}` — a imagem pronta, ou nada sem endereço de foto — e `{endereco_foto}`, só o endereço, para quem quer montar a própria `<img>`. Os valores entram com escape de HTML. Campo desconhecido e `<script>` são recusados ao gravar, para não saírem literais na assinatura de todo mundo. Sem modelo gravado vale o padrão do produto, sem marca de empresa nenhuma, com a foto quando há endereço; logotipo, telefone e redes sociais ficam no modelo de cada instalação.
+O modelo é HTML com estilo em linha e oito campos: `{nome}`, `{cargo}`, `{email}`, `{usuario}`, `{organizacao}`, `{foto}` — a imagem pronta, ou nada sem endereço de foto —, `{endereco_foto}`, só o endereço, para quem quer montar a própria `<img>`, e `{ajuste_vertical}`, um número de pixels.
+
+**O ajuste vertical alinha o texto à foto.** O modelo o usa num estilo, como `padding-top: {ajuste_vertical}px` na célula do texto, no lugar de um espaço fixo. O valor padrão fica nas configurações, entre −100 e 300, e a equipe muda o de uma pessoa só quando a foto dela foi feita diferente das outras. Modelo sem o campo não é afetado, e as telas avisam que mexer no ajuste não muda nada.
+
+Os valores entram com escape de HTML. Campo desconhecido e `<script>` são recusados ao gravar, para não saírem literais na assinatura de todo mundo. Sem modelo gravado vale o padrão do produto, sem marca de empresa nenhuma, com a foto quando há endereço; logotipo, telefone e redes sociais ficam no modelo de cada instalação.
 
 A prévia é um iframe com `sandbox` vazio: o HTML do modelo não roda script nem enxerga a sessão. A CSP aceita imagem de qualquer endereço `https:`, para a foto e o logotipo do modelo aparecerem na prévia.
+
+### 13.20 Assinaturas: o gerador da equipe
+
+Em `/assinaturas`, para técnico e administrador, com o link no menu enquanto o gerador estiver ligado. É onde a equipe gera a assinatura de qualquer pessoa — quem não tem acesso ao portal, quem pede pelo chamado — e a corrige quando o cadastro ou a foto não dão a assinatura certa. O solicitante não acessa, nem para a própria: a dele está em "Minha assinatura".
+
+A equipe escolhe a pessoa pela busca por nome ou e-mail, e a pessoa vai para a URL (`?pessoa=`). A tela mostra a assinatura como ela sai, com Copiar e Baixar como em "Minha assinatura", e dois jeitos de corrigir:
+
+* **Correção da pessoa, gravada.** Nome, cargo, endereço completo da foto e ajuste vertical, cada um opcional: campo vazio vale o de sempre, que a tela mostra em cinza — nome e cargo da conta, foto montada com o login e ajuste padrão. Serve para o cargo que não está no catálogo, a foto gravada com outro nome de arquivo, o texto fora da altura de uma foto feita diferente. A prévia acompanha a digitação sem gravar. A correção vale em toda assinatura da pessoa, inclusive na que ela mesma abre em "Minha assinatura", e **não muda o cadastro**: o cargo da conta continua sendo do administrador, em Usuários. Gravar tudo vazio apaga a correção.
+* **Edição do HTML, só para a cópia.** Para o caso que nenhum campo resolve, a equipe edita o HTML pronto antes de copiar ou baixar. Essa edição não é gravada: some ao trocar de pessoa, e a pessoa não a vê em "Minha assinatura".
+
+Com o gerador desligado, as rotas da equipe respondem 409 e nada é gravado. Os valores da correção entram com o mesmo escape de HTML do cadastro, e o endereço da foto segue a regra do endereço das configurações: completo e em `https://`.
 
 ---
 
@@ -1796,7 +1811,7 @@ São as quatro etapas combinadas para organizar a fila:
 
 A classificação veio antes da atribuição de propósito: atribuir "Rede para fulano" só acerta se a categoria estiver certa, e antes dela todo chamado por e-mail caía na categoria padrão da caixa.
 
-**Entregue: gerador de assinatura de e-mail.** Substitui o gerador que existia separado. A assinatura sai dos dados da conta e do modelo do administrador, que liga o gerador nas configurações; a pessoa copia ou baixa, sem nada enviado por e-mail e sem campo para editar (seção 13.19).
+**Entregue: gerador de assinatura de e-mail.** Substitui o gerador que existia separado. A assinatura sai dos dados da conta e do modelo do administrador, que liga o gerador nas configurações; a pessoa copia ou baixa, sem nada enviado por e-mail e sem campo para editar (seção 13.19). A equipe gera a de qualquer pessoa em "Assinaturas" e grava correções por pessoa — nome, cargo, foto e altura do texto —, e o modelo ganhou o campo `{ajuste_vertical}` (seção 13.20).
 
 ### Em aberto
 

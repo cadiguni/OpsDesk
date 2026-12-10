@@ -44,14 +44,15 @@ export function MySignature() {
             <CardHeader>
               <CardTitle>Sua assinatura</CardTitle>
               <CardDescription>
-                Nome e cargo vêm do seu cadastro. Se algo estiver errado, peça a correção ao administrador em vez de editar a
-                assinatura: assim ela continua igual à dos colegas.
+                Nome e cargo vêm do seu cadastro. Se algo estiver errado — o cargo, a foto, a altura do texto —, peça a correção
+                à equipe de atendimento em vez de editar a assinatura: assim ela continua igual à dos colegas, e a correção fica
+                gravada para a próxima vez.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
               {signature.data.missingJobTitle && (
                 <p role="note" className="text-sm text-amber-700 dark:text-amber-400">
-                  Sua conta está sem cargo, e a assinatura sai sem ele. Quem cadastra o cargo é o administrador.
+                  Sua conta está sem cargo, e a assinatura sai sem ele. Peça à equipe de atendimento para incluí-lo.
                 </p>
               )}
 

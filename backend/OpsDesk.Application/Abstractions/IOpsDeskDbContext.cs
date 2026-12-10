@@ -56,6 +56,8 @@ public interface IOpsDeskDbContext
 
     DbSet<SystemSettings> SystemSettings { get; }
 
+    DbSet<EmailSignatureAdjustment> EmailSignatureAdjustments { get; }
+
     DbSet<PasswordResetToken> PasswordResetTokens { get; }
 
     DbSet<UserAuditEntry> UserAudit { get; }

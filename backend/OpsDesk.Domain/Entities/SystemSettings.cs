@@ -15,6 +15,11 @@ public class SystemSettings : IHasUpdatedAt
 
     public const int EmailSignaturePhotoUrlMaxLength = 500;
 
+    /// <summary>Faixa aceita para o campo <c>{ajuste_vertical}</c>, em pixels.</summary>
+    public const int EmailSignatureVerticalOffsetMin = -100;
+
+    public const int EmailSignatureVerticalOffsetMax = 300;
+
     public int Id { get; set; } = SingletonId;
 
     /// <summary>Nome exibido no portal e nos e-mails. Nulo usa o nome do produto.</summary>
@@ -65,6 +70,14 @@ public class SystemSettings : IHasUpdatedAt
     /// no modelo padrão, porque é de cada instalação. Nulo: assinatura sem foto.
     /// </summary>
     public string? EmailSignaturePhotoUrl { get; set; }
+
+    /// <summary>
+    /// Valor padrão do campo <c>{ajuste_vertical}</c>, em pixels: quanto o texto desce para ficar
+    /// na altura da foto. A equipe muda o de uma pessoa só em
+    /// <see cref="EmailSignatureAdjustment.VerticalOffset"/>, quando a foto dela foi feita
+    /// diferente das outras.
+    /// </summary>
+    public int EmailSignatureVerticalOffset { get; set; }
 
     public Guid? UpdatedById { get; set; }
 
