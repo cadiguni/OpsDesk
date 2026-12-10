@@ -2,6 +2,13 @@
 
 Mudanças de cada versão do OpsDesk. A partir da 2.1.0, as entradas novas são geradas pelo release-please a partir dos commits (ver [docs/versionamento.md](docs/versionamento.md)); as anteriores foram resumidas do roadmap do README.
 
+## [2.7.0](https://github.com/cadiguni/OpsDesk/compare/v2.6.0...v2.7.0) (2026-12-10)
+
+
+### Novidades
+
+* **settings:** let the team generate and correct anyone's email signature ([#17](https://github.com/cadiguni/OpsDesk/issues/17)) ([9bf5c2e](https://github.com/cadiguni/OpsDesk/commit/9bf5c2ebede20c1dafe4c153d6452aa58298568c))
+
 ## [2.6.0](https://github.com/cadiguni/OpsDesk/compare/v2.5.1...v2.6.0) (2026-12-04)
 
 
