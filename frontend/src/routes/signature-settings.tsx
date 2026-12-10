@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useSession } from '@/features/auth/session-context'
 import { SettingsTabs } from '@/features/settings/settings-tabs'
-import { signatureFields, type SignatureSettings } from '@/features/signature/api'
+import { signatureFields, verticalOffsetRange, type SignatureSettings } from '@/features/signature/api'
 import { usePreviewSignature, useSignatureSettings, useUpdateSignatureSettings } from '@/features/signature/queries'
 import { SignaturePreview } from '@/features/signature/signature-preview'
 import { errorMessage } from '@/lib/api'
@@ -56,14 +56,16 @@ function SignatureForm({
   const [enabled, setEnabled] = useState(settings.enabled)
   const [template, setTemplate] = useState(settings.template)
   const [photoUrl, setPhotoUrl] = useState(settings.photoUrl ?? '')
+  const [verticalOffset, setVerticalOffset] = useState(String(settings.verticalOffset))
   const preview = usePreviewSignature()
   const { mutate: showPreview } = preview
-  const draft = { template, photoUrl: photoUrl.trim() || null }
+  const draft = { template, photoUrl: photoUrl.trim() || null, verticalOffset: Number(verticalOffset) || 0 }
+  const usesVerticalOffset = template.toLowerCase().includes('{ajuste_vertical}')
 
   // A prévia do que está gravado já aparece ao abrir a aba; depois, só quando pedida.
   useEffect(
-    () => showPreview({ template: settings.template, photoUrl: settings.photoUrl }),
-    [showPreview, settings.template, settings.photoUrl],
+    () => showPreview({ template: settings.template, photoUrl: settings.photoUrl, verticalOffset: settings.verticalOffset }),
+    [showPreview, settings.template, settings.photoUrl, settings.verticalOffset],
   )
 
   return (
@@ -79,8 +81,9 @@ function SignatureForm({
           <CardTitle>Gerador de assinatura</CardTitle>
           <CardDescription>
             Cada pessoa encontra em &quot;Minha assinatura&quot; a assinatura de e-mail montada com o próprio nome, cargo e
-            e-mail, para copiar ou baixar. Ninguém recebe nada por e-mail, e não há o que preencher: nome e cargo vêm do cadastro,
-            em Usuários.
+            e-mail, para copiar ou baixar, e a equipe gera a de qualquer pessoa em &quot;Assinaturas&quot;. Ninguém recebe
+            nada por e-mail. Nome e cargo vêm do cadastro, em Usuários; quando o cadastro ou a foto não dão a assinatura certa,
+            a equipe grava uma correção para a pessoa no gerador.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-sm">
@@ -98,14 +101,14 @@ function SignatureForm({
 
       <Card>
         <CardHeader>
-          <CardTitle>Foto</CardTitle>
+          <CardTitle>Foto e alinhamento</CardTitle>
           <CardDescription>
             Endereço da foto de cada pessoa, com <code>{'{usuario}'}</code> no lugar do login — a parte do e-mail antes da arroba.
             Precisa ser público e começar por <code>https://</code>: a assinatura é lida fora da empresa. Vazio, a assinatura sai
             sem foto.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-4">
           <Field label="Endereço da foto" hint="Por exemplo, https://sua-empresa.com/fotos/{usuario}.png">
             {(field) => (
               <Input
@@ -114,6 +117,26 @@ function SignatureForm({
                 placeholder="https://sua-empresa.com/fotos/{usuario}.png"
                 value={photoUrl}
                 onChange={(event) => setPhotoUrl(event.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            label="Ajuste vertical padrão, em pixels"
+            hint={
+              usesVerticalOffset
+                ? 'O valor do campo {ajuste_vertical}: quanto o texto desce para ficar na altura da foto. A equipe muda o de uma pessoa só, no gerador de assinaturas.'
+                : 'O modelo não usa {ajuste_vertical}, e este valor não muda nada. Para alinhar o texto à foto, troque o espaço fixo do modelo, como padding-top: 50px, por padding-top: {ajuste_vertical}px.'
+            }
+          >
+            {(field) => (
+              <Input
+                {...field}
+                type="number"
+                className="w-32"
+                min={verticalOffsetRange.min}
+                max={verticalOffsetRange.max}
+                value={verticalOffset}
+                onChange={(event) => setVerticalOffset(event.target.value)}
               />
             )}
           </Field>

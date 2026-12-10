@@ -19,6 +19,17 @@ public class EmailSignatureRendererTests
     }
 
     [Fact]
+    public void Ajuste_vertical_entra_como_numero_no_estilo()
+    {
+        var html = EmailSignatureRenderer.Render(
+            "<td style=\"padding: {ajuste_vertical}px 0 0 0;\">{nome}</td>", Ana with { VerticalOffset = -6 });
+
+        Assert.Equal("<td style=\"padding: -6px 0 0 0;\">Ana Souza</td>", html);
+        Assert.True(EmailSignatureRenderer.UsesVerticalOffset("padding: {AJUSTE_VERTICAL}px"));
+        Assert.False(EmailSignatureRenderer.UsesVerticalOffset("padding: 50px"));
+    }
+
+    [Fact]
     public void Campo_vale_em_maiusculas_tambem()
     {
         Assert.Equal("Ana Souza", EmailSignatureRenderer.Render("{NOME}", Ana));

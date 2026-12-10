@@ -1,5 +1,5 @@
 ﻿import { useRef, type MouseEvent, type ReactNode } from 'react'
-import { BriefcaseBusiness, CalendarDays, CalendarOff, FileUp, Headphones, Inbox, KeyRound, LayoutDashboard, LogOut, PenLine, Plus, Settings, Tag, Tags, Ticket, Users } from 'lucide-react'
+import { BriefcaseBusiness, CalendarDays, CalendarOff, FileUp, Headphones, Inbox, KeyRound, LayoutDashboard, LogOut, PenLine, Plus, Settings, Signature, Tag, Tags, Ticket, Users } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 import { ThemeSelect } from '@/components/theme-select'
@@ -37,6 +37,7 @@ export function AppLayout() {
           <SidebarLink to="/chamados" icon={<Ticket className="size-4" />}>Chamados</SidebarLink>
           {isStaff && <SidebarLink to="/emails" icon={<Inbox className="size-4" />}>E-mails</SidebarLink>}
           {isStaff && <SidebarLink to="/ausencias" icon={<CalendarOff className="size-4" />}>Ausências</SidebarLink>}
+          {isStaff && signatureEnabled && <SidebarLink to="/assinaturas" icon={<Signature className="size-4" />}>Assinaturas</SidebarLink>}
           {isManager && <SidebarLink to="/dashboard" icon={<LayoutDashboard className="size-4" />}>Dashboard</SidebarLink>}
 
           {isManager && (

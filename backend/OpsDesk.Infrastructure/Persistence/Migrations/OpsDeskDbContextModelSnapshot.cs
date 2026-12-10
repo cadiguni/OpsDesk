@@ -224,6 +224,52 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                     b.ToTable("email_settings", (string)null);
                 });
 
+            modelBuilder.Entity("OpsDesk.Domain.Entities.EmailSignatureAdjustment", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("JobTitle")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("job_title");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("photo_url");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_id");
+
+                    b.Property<int?>("VerticalOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("vertical_offset");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_email_signature_adjustments");
+
+                    b.HasIndex("UpdatedById")
+                        .HasDatabaseName("ix_email_signature_adjustments_updated_by_id");
+
+                    b.ToTable("email_signature_adjustments", (string)null);
+                });
+
             modelBuilder.Entity("OpsDesk.Domain.Entities.Holiday", b =>
                 {
                     b.Property<Guid>("Id")
@@ -858,6 +904,10 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20000)")
                         .HasColumnName("email_signature_template");
 
+                    b.Property<int>("EmailSignatureVerticalOffset")
+                        .HasColumnType("integer")
+                        .HasColumnName("email_signature_vertical_offset");
+
                     b.Property<bool>("MicrosoftSignInEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("microsoft_sign_in_enabled");
@@ -1407,6 +1457,24 @@ namespace OpsDesk.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UpdatedById")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_email_settings_users_updated_by_id");
+                });
+
+            modelBuilder.Entity("OpsDesk.Domain.Entities.EmailSignatureAdjustment", b =>
+                {
+                    b.HasOne("OpsDesk.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedById")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_email_signature_adjustments_users_updated_by_id");
+
+                    b.HasOne("OpsDesk.Domain.Entities.User", "User")
+                        .WithOne()
+                        .HasForeignKey("OpsDesk.Domain.Entities.EmailSignatureAdjustment", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_email_signature_adjustments_users_user_id");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("OpsDesk.Domain.Entities.InboundEmail", b =>

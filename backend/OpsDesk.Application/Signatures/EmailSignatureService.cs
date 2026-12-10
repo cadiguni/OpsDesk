@@ -15,19 +15,22 @@ namespace OpsDesk.Application.Signatures;
 /// Endereço da foto de cada pessoa, com <c>{usuario}</c> no lugar do login. Nulo: assinatura
 /// sem foto.
 /// </param>
+/// <param name="VerticalOffset">Valor padrão do campo <c>{ajuste_vertical}</c>, em pixels.</param>
 public record EmailSignatureSettings(
     bool Enabled,
     string Template,
     bool IsDefaultTemplate,
     string DefaultTemplate,
-    string? PhotoUrl);
+    string? PhotoUrl,
+    int VerticalOffset = 0);
 
 /// <param name="Template">Vazio, ou igual ao padrão, volta ao padrão.</param>
 /// <param name="PhotoUrl">Vazio tira a foto.</param>
-public record UpdateEmailSignatureSettingsRequest(bool Enabled, string? Template, string? PhotoUrl = null);
+public record UpdateEmailSignatureSettingsRequest(
+    bool Enabled, string? Template, string? PhotoUrl = null, int VerticalOffset = 0);
 
-/// <summary>Modelo e endereço da foto ainda não gravados, como estão na tela.</summary>
-public record PreviewEmailSignatureRequest(string? Template, string? PhotoUrl = null);
+/// <summary>Modelo, endereço da foto e ajuste vertical ainda não gravados, como estão na tela.</summary>
+public record PreviewEmailSignatureRequest(string? Template, string? PhotoUrl = null, int VerticalOffset = 0);
 
 /// <summary>A assinatura de quem pediu.</summary>
 /// <param name="Html">Nulo com o gerador desligado.</param>
@@ -44,7 +47,55 @@ public record EmailSignaturePreview(string Html);
 /// configurado, ainda com <c>{usuario}</c>.
 /// </summary>
 public record EmailSignatureData(
-    string Name, string Email, string? JobTitle, string Organization, string? PhotoUrl = null);
+    string Name,
+    string Email,
+    string? JobTitle,
+    string Organization,
+    string? PhotoUrl = null,
+    int VerticalOffset = 0);
+
+/// <summary>
+/// A correção da assinatura de uma pessoa, como a equipe a envia. Campo vazio ou nulo volta ao
+/// de sempre: nome e cargo da conta, endereço da foto e ajuste vertical das configurações.
+/// </summary>
+/// <param name="PhotoUrl">Endereço completo da foto desta pessoa.</param>
+/// <param name="VerticalOffset">Valor do campo <c>{ajuste_vertical}</c> só para esta pessoa.</param>
+public record EmailSignatureAdjustmentRequest(
+    string? Name = null, string? JobTitle = null, string? PhotoUrl = null, int? VerticalOffset = null);
+
+/// <summary>
+/// A assinatura de uma pessoa, como a equipe a vê no gerador: o resultado, a correção gravada
+/// e o que vale sem ela, para a tela mostrar o padrão ao lado de cada campo.
+/// </summary>
+/// <param name="AccountName">Nome da conta, que vale sem correção.</param>
+/// <param name="AccountJobTitle">Cargo da conta, que vale sem correção. Nulo: sem cargo.</param>
+/// <param name="DefaultPhotoUrl">A foto montada com o login, sem correção. Nulo: sem foto.</param>
+/// <param name="DefaultVerticalOffset">O ajuste vertical das configurações.</param>
+/// <param name="TemplateUsesVerticalOffset">
+/// O modelo tem <c>{ajuste_vertical}</c>. Sem ele, mexer no ajuste não muda nada, e a tela avisa.
+/// </param>
+/// <param name="MissingJobTitle">A assinatura sai sem cargo: nem a conta nem a correção têm um.</param>
+public record PersonEmailSignature(
+    Guid UserId,
+    string Email,
+    string AccountName,
+    string? AccountJobTitle,
+    string? DefaultPhotoUrl,
+    int DefaultVerticalOffset,
+    bool TemplateUsesVerticalOffset,
+    EmailSignatureAdjustmentRequest Adjustment,
+    string Html,
+    bool MissingJobTitle);
+
+public abstract record PersonEmailSignatureResult
+{
+    public sealed record Found(PersonEmailSignature Signature) : PersonEmailSignatureResult;
+
+    public sealed record UserNotFound : PersonEmailSignatureResult;
+
+    /// <summary>O gerador está desligado: com ele desligado, ninguém recebe assinatura.</summary>
+    public sealed record Disabled : PersonEmailSignatureResult;
+}
 
 public class UpdateEmailSignatureSettingsRequestValidator : AbstractValidator<UpdateEmailSignatureSettingsRequest>
 {
@@ -52,6 +103,7 @@ public class UpdateEmailSignatureSettingsRequestValidator : AbstractValidator<Up
     {
         RuleFor(r => r.Template).SetValidator(new EmailSignatureTemplateValidator());
         RuleFor(r => r.PhotoUrl).SetValidator(new EmailSignaturePhotoUrlValidator());
+        RuleFor(r => r.VerticalOffset).SetValidator(new EmailSignatureVerticalOffsetValidator());
     }
 }
 
@@ -61,6 +113,40 @@ public class PreviewEmailSignatureRequestValidator : AbstractValidator<PreviewEm
     {
         RuleFor(r => r.Template).SetValidator(new EmailSignatureTemplateValidator());
         RuleFor(r => r.PhotoUrl).SetValidator(new EmailSignaturePhotoUrlValidator());
+        RuleFor(r => r.VerticalOffset).SetValidator(new EmailSignatureVerticalOffsetValidator());
+    }
+}
+
+public class EmailSignatureAdjustmentRequestValidator : AbstractValidator<EmailSignatureAdjustmentRequest>
+{
+    public EmailSignatureAdjustmentRequestValidator()
+    {
+        RuleFor(r => r.Name)
+            .MaximumLength(EmailSignatureAdjustment.NameMaxLength)
+            .WithMessage($"O nome pode ter no máximo {EmailSignatureAdjustment.NameMaxLength} caracteres.");
+
+        RuleFor(r => r.JobTitle)
+            .MaximumLength(EmailSignatureAdjustment.JobTitleMaxLength)
+            .WithMessage($"O cargo pode ter no máximo {EmailSignatureAdjustment.JobTitleMaxLength} caracteres.");
+
+        RuleFor(r => r.PhotoUrl).SetValidator(new EmailSignaturePhotoUrlValidator());
+
+        RuleFor(r => r.VerticalOffset!.Value)
+            .SetValidator(new EmailSignatureVerticalOffsetValidator())
+            .When(r => r.VerticalOffset.HasValue);
+    }
+}
+
+/// <summary>Uma faixa larga o bastante para qualquer foto, e estreita para pegar dígito a mais.</summary>
+public class EmailSignatureVerticalOffsetValidator : AbstractValidator<int>
+{
+    public EmailSignatureVerticalOffsetValidator()
+    {
+        RuleFor(offset => offset)
+            .InclusiveBetween(SystemSettings.EmailSignatureVerticalOffsetMin, SystemSettings.EmailSignatureVerticalOffsetMax)
+            .WithMessage(
+                $"O ajuste vertical vai de {SystemSettings.EmailSignatureVerticalOffsetMin} a " +
+                $"{SystemSettings.EmailSignatureVerticalOffsetMax} pixels.");
     }
 }
 
@@ -124,9 +210,15 @@ public static partial class EmailSignatureRenderer
     /// Os campos aceitos no modelo, em minúsculas. <c>usuario</c> é a parte do e-mail antes da
     /// arroba. <c>foto</c> é a imagem pronta, ou nada quando não há endereço de foto configurado;
     /// <c>endereco_foto</c> é só o endereço, para quem quer montar a própria <c>&lt;img&gt;</c>.
+    /// <c>ajuste_vertical</c> é um número de pixels, para o modelo usar num estilo — como
+    /// <c>padding-top: {ajuste_vertical}px</c> — e a equipe acertar a altura do texto ao lado
+    /// de uma foto feita diferente.
     /// </summary>
     public static readonly IReadOnlyList<string> Fields =
-        ["nome", "cargo", "email", "usuario", "organizacao", "foto", "endereco_foto"];
+        ["nome", "cargo", "email", "usuario", "organizacao", "foto", "endereco_foto", "ajuste_vertical"];
+
+    public static bool UsesVerticalOffset(string template) =>
+        template.Contains("{ajuste_vertical}", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>No endereço da foto, o login é o que distingue uma pessoa da outra.</summary>
     public static readonly IReadOnlyList<string> PhotoUrlFields = ["usuario"];
@@ -155,6 +247,7 @@ public static partial class EmailSignatureRenderer
             ["usuario"] = Escape(login),
             ["organizacao"] = Escape(data.Organization),
             ["endereco_foto"] = Escape(photoUrl ?? string.Empty),
+            ["ajuste_vertical"] = data.VerticalOffset.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["foto"] = photoUrl is null
                 ? string.Empty
                 : $"<img src=\"{Escape(photoUrl)}\" width=\"{PhotoWidth}\" alt=\"{Escape(data.Name)}\" " +
@@ -169,7 +262,7 @@ public static partial class EmailSignatureRenderer
     /// O endereço da foto de uma pessoa. O login entra com escape de URL: é parte do caminho, e
     /// um <c>+</c> no e-mail quebraria o endereço.
     /// </summary>
-    private static string? PhotoUrlOf(string? configured, string login) =>
+    public static string? PhotoUrlOf(string? configured, string login) =>
         string.IsNullOrWhiteSpace(configured)
             ? null
             : FieldPattern().Replace(configured.Trim(), match =>
@@ -220,10 +313,10 @@ public static partial class EmailSignatureRenderer
 }
 
 /// <summary>
-/// Gerador de assinatura de e-mail (README, seção 13.19). A assinatura sai dos dados da própria
-/// conta — nome, cargo e e-mail — e do modelo que o administrador mantém. Não há o que a pessoa
-/// preencher: nome e cargo são cadastro do administrador, e é isso que mantém as assinaturas
-/// iguais entre si. Nada é enviado por e-mail; a pessoa copia ou baixa.
+/// Gerador de assinatura de e-mail (README, seções 13.19 e 13.20). A assinatura sai dos dados
+/// da conta — nome, cargo e e-mail —, da correção que a equipe gravou para a pessoa, quando há,
+/// e do modelo que o administrador mantém. A pessoa não edita a própria: é isso que mantém as
+/// assinaturas iguais entre si. Nada é enviado por e-mail; quem a tem copia ou baixa.
 /// </summary>
 public class EmailSignatureService(IOpsDeskDbContext db)
 {
@@ -291,6 +384,12 @@ public class EmailSignatureService(IOpsDeskDbContext db)
             changed.Add("EmailSignaturePhotoUrl");
         }
 
+        if (settings.EmailSignatureVerticalOffset != request.VerticalOffset)
+        {
+            settings.EmailSignatureVerticalOffset = request.VerticalOffset;
+            changed.Add("EmailSignatureVerticalOffset");
+        }
+
         if (changed.Count > 0)
         {
             settings.UpdatedById = actorId;
@@ -322,7 +421,7 @@ public class EmailSignatureService(IOpsDeskDbContext db)
             ? null
             : new EmailSignaturePreview(EmailSignatureRenderer.Render(
                 Normalize(request.Template) ?? DefaultTemplate,
-                data with { PhotoUrl = request.PhotoUrl }));
+                data with { PhotoUrl = request.PhotoUrl, VerticalOffset = request.VerticalOffset }));
     }
 
     public async Task<MyEmailSignature> GetMineAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -343,14 +442,145 @@ public class EmailSignatureService(IOpsDeskDbContext db)
             data.JobTitle is null);
     }
 
+    /// <summary>
+    /// A assinatura de qualquer pessoa, para a equipe gerar e corrigir (README, seção 13.20).
+    /// Com <paramref name="draft"/>, aplica a correção ainda não gravada, sem gravar.
+    /// </summary>
+    public async Task<PersonEmailSignatureResult> GetForAsync(
+        Guid userId, EmailSignatureAdjustmentRequest? draft = null, CancellationToken cancellationToken = default)
+    {
+        var settings = await db.SystemSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+
+        if (settings is not { EmailSignatureEnabled: true })
+        {
+            return new PersonEmailSignatureResult.Disabled();
+        }
+
+        var person = await db.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new
+            {
+                u.Name,
+                u.Email,
+                JobTitle = u.JobTitle == null ? null : u.JobTitle.Name,
+                Adjustment = db.EmailSignatureAdjustments.FirstOrDefault(a => a.UserId == u.Id)
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (person is null)
+        {
+            return new PersonEmailSignatureResult.UserNotFound();
+        }
+
+        var adjustment = draft is null ? ViewOf(person.Adjustment) : Normalize(draft);
+        var template = settings.EmailSignatureTemplate ?? DefaultTemplate;
+        var data = Apply(
+            new EmailSignatureData(
+                person.Name,
+                person.Email,
+                person.JobTitle,
+                settings.OrganizationName ?? SystemSettings.DefaultOrganizationName,
+                settings.EmailSignaturePhotoUrl,
+                settings.EmailSignatureVerticalOffset),
+            adjustment);
+
+        return new PersonEmailSignatureResult.Found(new PersonEmailSignature(
+            userId,
+            person.Email,
+            person.Name,
+            person.JobTitle,
+            EmailSignatureRenderer.PhotoUrlOf(settings.EmailSignaturePhotoUrl, person.Email.Split('@')[0]),
+            settings.EmailSignatureVerticalOffset,
+            EmailSignatureRenderer.UsesVerticalOffset(template),
+            adjustment,
+            EmailSignatureRenderer.Render(template, data),
+            data.JobTitle is null));
+    }
+
+    /// <summary>
+    /// Grava a correção da assinatura de uma pessoa. Tudo vazio apaga a correção, e a pessoa
+    /// volta à assinatura de sempre.
+    /// </summary>
+    public async Task<PersonEmailSignatureResult> AdjustAsync(
+        Guid userId, EmailSignatureAdjustmentRequest request, Guid actorId, CancellationToken cancellationToken = default)
+    {
+        if (!await db.SystemSettings.AnyAsync(s => s.EmailSignatureEnabled, cancellationToken))
+        {
+            return new PersonEmailSignatureResult.Disabled();
+        }
+
+        if (!await db.Users.AnyAsync(u => u.Id == userId, cancellationToken))
+        {
+            return new PersonEmailSignatureResult.UserNotFound();
+        }
+
+        var wanted = Normalize(request);
+        var isEmpty = wanted is { Name: null, JobTitle: null, PhotoUrl: null, VerticalOffset: null };
+        var adjustment = await db.EmailSignatureAdjustments.SingleOrDefaultAsync(a => a.UserId == userId, cancellationToken);
+
+        if (adjustment is null && !isEmpty)
+        {
+            db.EmailSignatureAdjustments.Add(new EmailSignatureAdjustment
+            {
+                UserId = userId,
+                Name = wanted.Name,
+                JobTitle = wanted.JobTitle,
+                PhotoUrl = wanted.PhotoUrl,
+                VerticalOffset = wanted.VerticalOffset,
+                UpdatedById = actorId
+            });
+
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        else if (adjustment is not null && isEmpty)
+        {
+            db.EmailSignatureAdjustments.Remove(adjustment);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        else if (adjustment is not null && ViewOf(adjustment) != wanted)
+        {
+            adjustment.Name = wanted.Name;
+            adjustment.JobTitle = wanted.JobTitle;
+            adjustment.PhotoUrl = wanted.PhotoUrl;
+            adjustment.VerticalOffset = wanted.VerticalOffset;
+            adjustment.UpdatedById = actorId;
+
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return await GetForAsync(userId, cancellationToken: cancellationToken);
+    }
+
+    private static EmailSignatureData Apply(EmailSignatureData data, EmailSignatureAdjustmentRequest adjustment) =>
+        data with
+        {
+            Name = adjustment.Name ?? data.Name,
+            JobTitle = adjustment.JobTitle ?? data.JobTitle,
+            PhotoUrl = adjustment.PhotoUrl ?? data.PhotoUrl,
+            VerticalOffset = adjustment.VerticalOffset ?? data.VerticalOffset
+        };
+
+    private static EmailSignatureAdjustmentRequest ViewOf(EmailSignatureAdjustment? adjustment) =>
+        adjustment is null
+            ? new EmailSignatureAdjustmentRequest()
+            : new EmailSignatureAdjustmentRequest(
+                adjustment.Name, adjustment.JobTitle, adjustment.PhotoUrl, adjustment.VerticalOffset);
+
+    /// <summary>Texto em branco conta como não preenchido, e o que sobra perde os espaços das pontas.</summary>
+    private static EmailSignatureAdjustmentRequest Normalize(EmailSignatureAdjustmentRequest request) =>
+        new(Blank(request.Name), Blank(request.JobTitle), Blank(request.PhotoUrl), request.VerticalOffset);
+
+    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
     private async Task<EmailSignatureData?> DataOfAsync(Guid userId, CancellationToken cancellationToken)
     {
         var settings = await db.SystemSettings
             .AsNoTracking()
-            .Select(s => new { s.OrganizationName, s.EmailSignaturePhotoUrl })
+            .Select(s => new { s.OrganizationName, s.EmailSignaturePhotoUrl, s.EmailSignatureVerticalOffset })
             .SingleOrDefaultAsync(cancellationToken);
 
-        return await db.Users
+        var data = await db.Users
             .AsNoTracking()
             .Where(u => u.Id == userId)
             .Select(u => new EmailSignatureData(
@@ -360,8 +590,21 @@ public class EmailSignatureService(IOpsDeskDbContext db)
                 settings == null || settings.OrganizationName == null
                     ? SystemSettings.DefaultOrganizationName
                     : settings.OrganizationName,
-                settings == null ? null : settings.EmailSignaturePhotoUrl))
+                settings == null ? null : settings.EmailSignaturePhotoUrl,
+                settings == null ? 0 : settings.EmailSignatureVerticalOffset))
             .SingleOrDefaultAsync(cancellationToken);
+
+        if (data is null)
+        {
+            return null;
+        }
+
+        // A correção da equipe vale também na assinatura que a pessoa abre sozinha.
+        var adjustment = await db.EmailSignatureAdjustments
+            .AsNoTracking()
+            .SingleOrDefaultAsync(a => a.UserId == userId, cancellationToken);
+
+        return Apply(data, ViewOf(adjustment));
     }
 
     private static EmailSignatureSettings View(SystemSettings? settings) =>
@@ -370,7 +613,8 @@ public class EmailSignatureService(IOpsDeskDbContext db)
             settings?.EmailSignatureTemplate ?? DefaultTemplate,
             settings?.EmailSignatureTemplate is null,
             DefaultTemplate,
-            settings?.EmailSignaturePhotoUrl);
+            settings?.EmailSignaturePhotoUrl,
+            settings?.EmailSignatureVerticalOffset ?? 0);
 
     /// <summary>Vazio ou igual ao padrão grava nulo, para o padrão do produto continuar valendo se mudar.</summary>
     private static string? Normalize(string? template)

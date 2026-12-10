@@ -236,6 +236,177 @@ public class EmailSignatureTests(PostgresFixture fixture) : TicketTestBase(fixtu
 
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/signature")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/admin/settings/signature")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/signatures/{world.RequesterId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync($"/api/signatures/{world.RequesterId}/adjustment",
+            new EmailSignatureAdjustmentRequest(JobTitle: "DevOps"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Equipe_corrige_a_assinatura_de_outra_pessoa_e_a_correcao_vale_em_minha_assinatura()
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(
+            true, "{nome}|{cargo}|{endereco_foto}|{ajuste_vertical}", "https://empresa.com/fotos/{usuario}.gif", 50));
+        var requester = await UserAsync(world.RequesterId);
+        var login = requester.Email.Split('@')[0];
+
+        var before = await GetForAsync(world.Technician, world.RequesterId);
+
+        Assert.Equal($"{requester.Name}||https://empresa.com/fotos/{login}.gif|50", before.Html);
+        Assert.True(before.MissingJobTitle);
+        Assert.True(before.TemplateUsesVerticalOffset);
+        Assert.Equal($"https://empresa.com/fotos/{login}.gif", before.DefaultPhotoUrl);
+
+        var adjusted = await AdjustAsync(world.Technician, world.RequesterId, new EmailSignatureAdjustmentRequest(
+            " Nome Corrigido ", "DevOps", "https://empresa.com/fotos/outro-nome.gif", 56));
+
+        Assert.Equal("Nome Corrigido|DevOps|https://empresa.com/fotos/outro-nome.gif|56", adjusted.Html);
+        Assert.False(adjusted.MissingJobTitle);
+        Assert.Equal("Nome Corrigido", adjusted.Adjustment.Name);
+        Assert.Equal(requester.Name, adjusted.AccountName);
+
+        // A própria pessoa recebe a assinatura corrigida, e a conta não muda.
+        var mine = await GetMineAsync(world.Requester);
+        Assert.Equal(adjusted.Html, mine.Html);
+        Assert.False(mine.MissingJobTitle);
+        Assert.Equal(requester.Name, (await UserAsync(world.RequesterId)).Name);
+
+        await using var db = Fixture.CreateContext();
+        var saved = await db.EmailSignatureAdjustments.SingleAsync(a => a.UserId == world.RequesterId);
+        Assert.Equal(world.TechnicianId, saved.UpdatedById);
+    }
+
+    [Fact]
+    public async Task Correcao_em_branco_apaga_e_a_assinatura_volta_ao_cadastro()
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(true, "{nome}|{cargo}"));
+        var requester = await UserAsync(world.RequesterId);
+
+        await AdjustAsync(world.Manager, world.RequesterId, new EmailSignatureAdjustmentRequest(JobTitle: "DevOps"));
+        var cleared = await AdjustAsync(world.Manager, world.RequesterId, new EmailSignatureAdjustmentRequest(" ", "  ", ""));
+
+        Assert.Equal($"{requester.Name}|", cleared.Html);
+        Assert.Null(cleared.Adjustment.JobTitle);
+
+        await using var db = Fixture.CreateContext();
+        Assert.False(await db.EmailSignatureAdjustments.AnyAsync(a => a.UserId == world.RequesterId));
+    }
+
+    [Fact]
+    public async Task Previa_da_correcao_nao_grava()
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(true, "{cargo}"));
+
+        var response = await world.Technician.PostAsJsonAsync($"/api/signatures/{world.RequesterId}/preview",
+            new EmailSignatureAdjustmentRequest(JobTitle: "Cargo de teste"));
+        response.EnsureSuccessStatusCode();
+
+        Assert.Equal("Cargo de teste", (await response.Content.ReadJsonAsync<PersonEmailSignature>())!.Html);
+        Assert.Equal(string.Empty, (await GetForAsync(world.Technician, world.RequesterId)).Html);
+
+        await using var db = Fixture.CreateContext();
+        Assert.False(await db.EmailSignatureAdjustments.AnyAsync());
+    }
+
+    [Fact]
+    public async Task Correcao_entra_com_escape_de_html()
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(true, "{cargo}"));
+
+        var adjusted = await AdjustAsync(world.Technician, world.RequesterId,
+            new EmailSignatureAdjustmentRequest(JobTitle: "<img src=x onerror=alert(1)>"));
+
+        Assert.Equal("&lt;img src=x onerror=alert(1)&gt;", adjusted.Html);
+    }
+
+    [Theory]
+    [InlineData(null, null, "http://empresa.com/foto.gif", null, "https://")]
+    [InlineData(null, null, null, 301, "ajuste vertical")]
+    [InlineData(null, null, null, -101, "ajuste vertical")]
+    public async Task Correcao_invalida_e_recusada(string? name, string? jobTitle, string? photoUrl, int? offset, string inMessage)
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(true, null));
+
+        var result = await world.Technician.PutAsJsonAsync($"/api/signatures/{world.RequesterId}/adjustment",
+            new EmailSignatureAdjustmentRequest(name, jobTitle, photoUrl, offset));
+
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        Assert.Contains(inMessage, await result.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Ajuste_vertical_padrao_fora_da_faixa_e_recusado()
+    {
+        var world = await SetUpAsync();
+
+        var result = await world.Manager.PutAsJsonAsync("/api/admin/settings/signature",
+            new UpdateEmailSignatureSettingsRequest(true, null, null, 1000));
+
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+    }
+
+    [Fact]
+    public async Task Solicitante_nao_ve_nem_corrige_assinatura_pelo_gerador_da_equipe()
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(true, null));
+
+        foreach (var target in new[] { world.TechnicianId, world.RequesterId })
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await world.Requester.GetAsync($"/api/signatures/{target}")).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await world.Requester.PutAsJsonAsync($"/api/signatures/{target}/adjustment",
+                new EmailSignatureAdjustmentRequest(JobTitle: "Diretor"))).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await world.Requester.PostAsJsonAsync($"/api/signatures/{target}/preview",
+                new EmailSignatureAdjustmentRequest())).StatusCode);
+        }
+
+        await using var db = Fixture.CreateContext();
+        Assert.False(await db.EmailSignatureAdjustments.AnyAsync());
+    }
+
+    [Fact]
+    public async Task Gerador_desligado_responde_409_e_nao_grava_correcao()
+    {
+        var world = await SetUpAsync();
+
+        Assert.Equal(HttpStatusCode.Conflict, (await world.Technician.GetAsync($"/api/signatures/{world.RequesterId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await world.Technician.PutAsJsonAsync($"/api/signatures/{world.RequesterId}/adjustment",
+            new EmailSignatureAdjustmentRequest(JobTitle: "DevOps"))).StatusCode);
+
+        await using var db = Fixture.CreateContext();
+        Assert.False(await db.EmailSignatureAdjustments.AnyAsync());
+    }
+
+    [Fact]
+    public async Task Pessoa_inexistente_responde_404()
+    {
+        var world = await SetUpAsync();
+        await UpdateAsync(world.Manager, new UpdateEmailSignatureSettingsRequest(true, null));
+
+        Assert.Equal(HttpStatusCode.NotFound, (await world.Technician.GetAsync($"/api/signatures/{Guid.NewGuid()}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await world.Technician.PutAsJsonAsync($"/api/signatures/{Guid.NewGuid()}/adjustment",
+            new EmailSignatureAdjustmentRequest(JobTitle: "DevOps"))).StatusCode);
+    }
+
+    private static async Task<PersonEmailSignature> GetForAsync(HttpClient client, Guid userId)
+    {
+        var response = await client.GetAsync($"/api/signatures/{userId}");
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadJsonAsync<PersonEmailSignature>())!;
+    }
+
+    private static async Task<PersonEmailSignature> AdjustAsync(
+        HttpClient client, Guid userId, EmailSignatureAdjustmentRequest request)
+    {
+        var response = await client.PutAsJsonAsync($"/api/signatures/{userId}/adjustment", request);
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadJsonAsync<PersonEmailSignature>())!;
     }
 
     private static async Task<EmailSignatureSettings> GetSettingsAsync(HttpClient client)
