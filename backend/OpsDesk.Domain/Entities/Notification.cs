@@ -4,7 +4,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Domain.Entities;
 
 /// <summary>
-/// Notificação no portal, para o responsável pelo chamado (README, seção 18, versão 1.2).
+/// Notificação no portal, para o responsável pelo chamado (roadmap, versão 1.2).
 ///
 /// Guarda o tipo e quem agiu, e não um texto pronto: o texto é da interface, em português,
 /// como o do histórico. Código e título do chamado são lidos na hora, pelo vínculo.

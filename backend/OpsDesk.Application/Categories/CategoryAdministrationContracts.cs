@@ -24,7 +24,7 @@ public record ManagedCategory(
     CategoryClassificationStats Classification,
     IReadOnlyList<CategoryAssignee> Assignees);
 
-/// <summary>Responsável da categoria na atribuição automática (README, seção 10.1).</summary>
+/// <summary>Responsável da categoria na atribuição automática (especificação, seção 10.1).</summary>
 public record CategoryAssignee(Guid Id, string Name);
 
 /// <summary>

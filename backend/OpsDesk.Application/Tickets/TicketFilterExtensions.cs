@@ -43,7 +43,7 @@ public static class TicketFilterExtensions
         if (filter.Overdue == true)
         {
             // Vencido é passar do prazo sem ter atingido o marco. Cancelado fica fora dos
-            // indicadores de SLA (README, seção 8.3), e por isso sai daqui também.
+            // indicadores de SLA (especificação, seção 8.3), e por isso sai daqui também.
             //
             // A regra está duplicada em Ticket.IsResponseOverdue e IsResolutionOverdue,
             // que são as versões em memória usadas para exibir um chamado já carregado.

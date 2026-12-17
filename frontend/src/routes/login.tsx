@@ -14,7 +14,7 @@ import { useSession } from '@/features/auth/session-context'
 import { loginSchema, type LoginFields } from '@/features/auth/schemas'
 import { errorMessage } from '@/lib/api'
 
-/** Tela de login (README, seção 13.1). */
+/** Tela de login (especificação, seção 13.1). */
 export function Login() {
   const { signIn } = useSession()
   const options = usePublicOptions()

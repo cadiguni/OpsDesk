@@ -17,7 +17,7 @@ import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 /**
- * Gerador de assinaturas da equipe (README, seção 13.20): a assinatura de qualquer pessoa, com
+ * Gerador de assinaturas da equipe (especificação, seção 13.20): a assinatura de qualquer pessoa, com
  * a correção que a equipe grava quando o cadastro ou a foto não dão a assinatura certa. A pessoa
  * vem na URL (`?pessoa=`), para o link levar direto a ela.
  */

@@ -48,7 +48,7 @@ public class User : IHasUpdatedAt
     /// <summary>
     /// Ausente — férias, folga — até este instante, exclusivo: a interface manda o início do
     /// dia seguinte ao último dia de ausência. Enquanto não chegar, a pessoa sai da
-    /// atribuição automática, e a equipe vê o aviso nos chamados dela (README, seção 10.1).
+    /// atribuição automática, e a equipe vê o aviso nos chamados dela (especificação, seção 10.1).
     /// </summary>
     public DateTimeOffset? AbsentUntil { get; set; }
 

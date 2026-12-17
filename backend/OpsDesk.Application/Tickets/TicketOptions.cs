@@ -9,7 +9,7 @@ public class TicketOptions
 
     /// <summary>
     /// Por quantos dias corridos, contados do fechamento, um chamado fechado ainda pode
-    /// ser reaberto (README, seção 5.9). Depois disso, "o problema voltou" é chamado novo.
+    /// ser reaberto (especificação, seção 5.9). Depois disso, "o problema voltou" é chamado novo.
     ///
     /// Sem janela, um "obrigado!" respondido meses depois ressuscitaria um chamado antigo
     /// — e, na versão 2.0, qualquer resposta ao e-mail faria o mesmo. Zero desliga a

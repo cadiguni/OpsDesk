@@ -5,7 +5,7 @@ using OpsDesk.Application.Holidays;
 
 namespace OpsDesk.Api.Endpoints;
 
-/// <summary>Feriados do expediente (README, seção 13.11). Só gestor.</summary>
+/// <summary>Feriados do expediente (especificação, seção 13.11). Só gestor.</summary>
 public static class HolidayEndpoints
 {
     public static IEndpointRouteBuilder MapHolidayEndpoints(this IEndpointRouteBuilder routes)

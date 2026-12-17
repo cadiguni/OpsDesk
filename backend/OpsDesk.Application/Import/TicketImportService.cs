@@ -37,7 +37,7 @@ public record ImportReport(
     IReadOnlyList<ImportIssue> Issues);
 
 /// <summary>
-/// Importação de chamados de outra ferramenta (README, seção 18, versão 2.0): CSV ou JSON
+/// Importação de chamados de outra ferramenta (roadmap, versão 2.0): CSV ou JSON
 /// no formato do OpsDesk, ou a exportação em CSV do Freshdesk e do Freshservice.
 ///
 /// Regras:

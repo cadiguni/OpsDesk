@@ -4,7 +4,7 @@ using OpsDesk.Domain.Entities;
 namespace OpsDesk.Application.Sla;
 
 /// <summary>
-/// Aplica as regras de SLA da seção 8 do README sobre um chamado. Toda conta de tempo
+/// Aplica as regras de SLA da seção 8 da especificação sobre um chamado. Toda conta de tempo
 /// é delegada ao <see cref="IBusinessCalendar"/>; esta classe só decide o que contar.
 ///
 /// Não existe processo em segundo plano recalculando prazos: o prazo é gravado na criação
@@ -18,7 +18,7 @@ public class SlaClock(IBusinessCalendar calendar)
         calendar.AddBusinessHours(createdAt, policy.ResolutionHours));
 
     /// <summary>
-    /// Recalcula os prazos depois de uma troca de prioridade (README, seção 6.1).
+    /// Recalcula os prazos depois de uma troca de prioridade (especificação, seção 6.1).
     ///
     /// A conta recomeça da <b>abertura</b> do chamado, não do instante da reclassificação:
     /// o prazo expressa o compromisso com aquele chamado desde que ele existe. Contar da
@@ -57,7 +57,7 @@ public class SlaClock(IBusinessCalendar calendar)
     }
 
     /// <summary>
-    /// Retoma o SLA de resolução na reabertura, de onde ele parou (README, seção 5.9).
+    /// Retoma o SLA de resolução na reabertura, de onde ele parou (especificação, seção 5.9).
     ///
     /// O tempo útil entre a resolução e a reabertura entra como pausa: soma-se ao prazo e
     /// ao acumulado de <c>SlaPausedBusinessMinutes</c>, exatamente como a espera pelo

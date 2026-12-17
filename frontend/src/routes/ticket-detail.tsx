@@ -20,7 +20,7 @@ import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /**
- * Detalhe do chamado (README, seção 13.5).
+ * Detalhe do chamado (especificação, seção 13.5).
  *
  * Conversa e histórico ocupam o mesmo espaço, em abas, em vez de empilhar três cartões
  * que empurram as ações para fora da tela. São leituras diferentes do mesmo chamado — a

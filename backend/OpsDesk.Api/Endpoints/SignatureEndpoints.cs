@@ -6,7 +6,7 @@ using OpsDesk.Application.Signatures;
 namespace OpsDesk.Api.Endpoints;
 
 /// <summary>
-/// Gerador de assinatura de e-mail (README, seções 13.19 e 13.20). Em <c>/api/signature</c>, a
+/// Gerador de assinatura de e-mail (especificação, seções 13.19 e 13.20). Em <c>/api/signature</c>, a
 /// assinatura é de quem está autenticado e de mais ninguém: a rota não recebe identificador de
 /// pessoa. A de outra pessoa, e a correção dela, ficam em <c>/api/signatures/{id}</c>, só para a
 /// equipe, que é quem gera e corrige assinaturas. O modelo é do administrador.

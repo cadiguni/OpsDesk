@@ -58,7 +58,7 @@ public class AuthService(
         {
             Name = request.Name.Trim(),
             Email = email,
-            // README, seção 13.2: quem se cadastra pelo portal nasce solicitante.
+            // especificação, seção 13.2: quem se cadastra pelo portal nasce solicitante.
             // Técnico e gestor são promovidos fora do fluxo público.
             Role = UserRole.Requester
         };

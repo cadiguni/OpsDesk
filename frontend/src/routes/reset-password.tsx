@@ -13,7 +13,7 @@ const MinimumLength = 8
 
 /**
  * Definir a senha pelo link do e-mail: redefinição de quem esqueceu, e o convite de quem
- * foi cadastrado pelo gestor (README, seção 13.13). O token vem na URL e vale uma vez.
+ * foi cadastrado pelo gestor (especificação, seção 13.13). O token vem na URL e vale uma vez.
  */
 export function ResetPassword() {
   const [params] = useSearchParams()

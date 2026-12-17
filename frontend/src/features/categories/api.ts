@@ -6,7 +6,7 @@ export type ManagedCategory = {
   id: string
   name: string
   description: string | null
-  /** Classificam o chamado por e-mail e geram a sugestão na abertura (README, seção 7.1). */
+  /** Classificam o chamado por e-mail e geram a sugestão na abertura (especificação, seção 7.1). */
   keywords: string[]
   isActive: boolean
   createdAt: string
@@ -19,7 +19,7 @@ export type ManagedCategory = {
     /** Desses, quantos a equipe tirou daqui depois. */
     reclassified: number
   }
-  /** Quem recebe os chamados novos da categoria, em rodízio (README, 10.1). */
+  /** Quem recebe os chamados novos da categoria, em rodízio (especificação, 10.1). */
   assignees: { id: string; name: string }[]
 }
 

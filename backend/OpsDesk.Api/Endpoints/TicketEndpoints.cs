@@ -395,7 +395,7 @@ public static class TicketEndpoints
         TypedResults.Ok(await tickets.ListCategoriesAsync(includeInactive && currentUser.Viewer.IsStaff, cancellationToken));
 
     /// <summary>
-    /// A sugestão da abertura pelo portal (README, seção 7.1). Só sugere: quem escolhe é
+    /// A sugestão da abertura pelo portal (especificação, seção 7.1). Só sugere: quem escolhe é
     /// quem abre, e depois a triagem. Nada é gravado.
     /// </summary>
     private static async Task<IResult> SuggestCategory(

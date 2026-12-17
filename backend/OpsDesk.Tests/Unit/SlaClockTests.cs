@@ -7,7 +7,7 @@ using OpsDesk.Infrastructure.Time;
 namespace OpsDesk.Tests.Unit;
 
 /// <summary>
-/// Regras de SLA da seção 8 do README, com foco na pausa: sem ela, o indicador de
+/// Regras de SLA da seção 8 da especificação, com foco na pausa: sem ela, o indicador de
 /// chamados vencidos passa a medir a demora do solicitante em vez do desempenho da TI.
 /// </summary>
 public class SlaClockTests
@@ -84,7 +84,7 @@ public class SlaClockTests
     public void Retomada_nao_toca_o_prazo_de_resposta()
     {
         // O SLA de resposta mede o tempo até o primeiro retorno da equipe. Esperar o
-        // solicitante não é desculpa para não ter respondido. README, seção 8.2.
+        // solicitante não é desculpa para não ter respondido. especificação, seção 8.2.
         var ticket = Paused(At(1, 10));
         var responseDue = ticket.SlaResponseDueAt;
 

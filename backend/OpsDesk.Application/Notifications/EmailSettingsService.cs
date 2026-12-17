@@ -64,7 +64,7 @@ public abstract record SendTestEmailResult
 }
 
 /// <summary>
-/// Configuração do envio de e-mail (README, seção 18, versão 1.2). Só gestor, pela
+/// Configuração do envio de e-mail (roadmap, versão 1.2). Só gestor, pela
 /// política da rota.
 /// </summary>
 public class EmailSettingsService(

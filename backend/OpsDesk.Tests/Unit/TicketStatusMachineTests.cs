@@ -4,7 +4,7 @@ using OpsDesk.Domain.Tickets;
 namespace OpsDesk.Tests.Unit;
 
 /// <summary>
-/// Máquina de estados do chamado. O grafo está no README, seção 5.8, e o teste é
+/// Máquina de estados do chamado. O grafo está no especificação, seção 5.8, e o teste é
 /// exaustivo de propósito: toda transição permitida e toda transição negada aparecem aqui,
 /// para que abrir uma aresta nova exija mexer neste arquivo.
 /// </summary>
@@ -12,7 +12,7 @@ public class TicketStatusMachineTests
 {
     private static readonly TicketStatus[] AllStatuses = Enum.GetValues<TicketStatus>();
 
-    /// <summary>O grafo esperado, escrito à mão a partir do README.</summary>
+    /// <summary>O grafo esperado, escrito à mão a partir da especificação.</summary>
     private static readonly Dictionary<TicketStatus, TicketStatus[]> Expected = new()
     {
         [TicketStatus.Open] = [TicketStatus.Triage, TicketStatus.InProgress, TicketStatus.Closed, TicketStatus.Cancelled],

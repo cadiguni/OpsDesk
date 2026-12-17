@@ -7,7 +7,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Tests.Integration;
 
 /// <summary>
-/// Indicadores do dashboard (README, seção 13.7).
+/// Indicadores do dashboard (especificação, seção 13.7).
 /// </summary>
 [Collection(PostgresCollection.Name)]
 public class DashboardTests(PostgresFixture fixture) : TicketTestBase(fixture)
@@ -204,7 +204,7 @@ public class DashboardTests(PostgresFixture fixture) : TicketTestBase(fixture)
     [Fact]
     public async Task Chamado_cancelado_fica_fora_dos_vencidos()
     {
-        // README, seção 8.3. Sem esta exclusão, o indicador passaria a contar chamado que
+        // especificação, seção 8.3. Sem esta exclusão, o indicador passaria a contar chamado que
         // ninguém vai atender, e a operação apareceria pior do que é.
         var world = await SetUpAsync();
         var ticket = await OpenTicketAsync(world);

@@ -31,7 +31,7 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 /** Quanto tempo a pessoa para de digitar antes de a sugestão ser consultada. */
 const suggestionDelay = 600
 
-/** Abertura de chamado (README, seção 13.4). */
+/** Abertura de chamado (especificação, seção 13.4). */
 export function NewTicket() {
   const navigate = useNavigate()
   const { isStaff, user } = useSession()
@@ -55,7 +55,7 @@ export function NewTicket() {
     },
   })
 
-  // Sugestão de categoria (README, seção 7.1): só sugere. Quem escolhe é quem abre, e a
+  // Sugestão de categoria (especificação, seção 7.1): só sugere. Quem escolhe é quem abre, e a
   // triagem revisa depois.
   const [title, typedDescription, categoryId] = useWatch({
     control: form.control,
@@ -83,7 +83,7 @@ export function NewTicket() {
       attachmentIds: uploadedIds(attachments),
     })
 
-    // README, seção 13.4: depois de criar, o usuário vai para o detalhe do chamado.
+    // especificação, seção 13.4: depois de criar, o usuário vai para o detalhe do chamado.
     void navigate(`/chamados/${ticket.id}`, { replace: true })
   }
 

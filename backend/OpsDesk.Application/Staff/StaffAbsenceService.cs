@@ -25,7 +25,7 @@ public abstract record SetAbsenceResult
 }
 
 /// <summary>
-/// Ausência da equipe (README, seção 10.1): férias, folga. Quem está ausente sai da
+/// Ausência da equipe (especificação, seção 10.1): férias, folga. Quem está ausente sai da
 /// atribuição automática, e a equipe vê o aviso nos chamados da pessoa para passá-los a
 /// quem está trabalhando. A ausência não mexe sozinha em chamado nenhum.
 ///

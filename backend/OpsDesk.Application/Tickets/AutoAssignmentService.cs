@@ -6,7 +6,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Application.Tickets;
 
 /// <summary>
-/// Atribuição automática do chamado novo (README, seção 10.1).
+/// Atribuição automática do chamado novo (especificação, seção 10.1).
 ///
 /// Primeiro os responsáveis da categoria; se nenhum está disponível, o rodízio entre os
 /// técnicos. Em cada grupo vai para quem recebeu há mais tempo — quem nunca recebeu vem

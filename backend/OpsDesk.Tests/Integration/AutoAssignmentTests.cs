@@ -14,7 +14,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Tests.Integration;
 
 /// <summary>
-/// Atribuição automática e ausência da equipe (README, seção 10.1): os responsáveis da
+/// Atribuição automática e ausência da equipe (especificação, seção 10.1): os responsáveis da
 /// categoria em rodízio, o rodízio entre técnicos como reserva, e quem está ausente fora
 /// dos dois.
 /// </summary>

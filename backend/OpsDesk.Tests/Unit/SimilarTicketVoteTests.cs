@@ -2,7 +2,7 @@ using OpsDesk.Application.Categories;
 
 namespace OpsDesk.Tests.Unit;
 
-/// <summary>O critério rígido da categoria pelos chamados parecidos (README, seção 7.3).</summary>
+/// <summary>O critério rígido da categoria pelos chamados parecidos (especificação, seção 7.3).</summary>
 public class SimilarTicketVoteTests
 {
     private static readonly Guid Network = Guid.NewGuid();

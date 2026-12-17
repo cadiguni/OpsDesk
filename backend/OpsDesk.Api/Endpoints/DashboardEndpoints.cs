@@ -5,7 +5,7 @@ using OpsDesk.Application.Dashboard;
 namespace OpsDesk.Api.Endpoints;
 
 /// <summary>
-/// Dashboard do gestor (README, seção 13.7).
+/// Dashboard do gestor (especificação, seção 13.7).
 ///
 /// A política de rota barra quem não é gestor. O que decide o conteúdo dos números
 /// continua sendo o filtro de visibilidade dentro das consultas agregadas — a política

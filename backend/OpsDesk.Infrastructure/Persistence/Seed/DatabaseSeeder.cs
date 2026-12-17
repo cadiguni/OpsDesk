@@ -27,7 +27,7 @@ public class DatabaseSeeder(
 
     /// <summary>
     /// O catálogo inicial, com palavras-chave de partida para a classificação automática
-    /// (README, seção 7.1). São um começo: o administrador ajusta pela tela de categorias.
+    /// (especificação, seção 7.1). São um começo: o administrador ajusta pela tela de categorias.
     /// A migration <c>AddCategoryKeywords</c> tem uma cópia destas listas para quem já tinha
     /// o catálogo antes delas — de propósito, porque migration não muda depois de aplicada.
     /// </summary>
@@ -61,7 +61,7 @@ public class DatabaseSeeder(
     ];
 
     /// <summary>
-    /// Prazos da seção 8 do README, sempre em horas úteis. O README expressa a resolução
+    /// Prazos da seção 8 da especificação, sempre em horas úteis. A especificação expressa a resolução
     /// em dias úteis, e um dia útil é o expediente inteiro: 08:00 às 18:00, dez horas.
     /// </summary>
     private static readonly (TicketPriority Priority, int ResponseHours, int ResolutionHours)[] SlaPolicies =

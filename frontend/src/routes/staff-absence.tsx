@@ -13,7 +13,7 @@ import { errorMessage } from '@/lib/api'
 import { todayInSaoPaulo } from '@/lib/format'
 
 /**
- * Ausências da equipe (README, seção 10.1). Férias, folga: quem está ausente sai da
+ * Ausências da equipe (especificação, seção 10.1). Férias, folga: quem está ausente sai da
  * atribuição automática, e os chamados dele aparecem com o aviso para a equipe passá-los
  * a quem está trabalhando.
  *

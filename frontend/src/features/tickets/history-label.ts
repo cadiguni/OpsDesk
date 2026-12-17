@@ -80,7 +80,7 @@ export function describeHistoryEntry(entry: TicketHistoryEntry): string {
     case 'TagAdded':
       return `${author} pôs a tag “${entry.newValue ?? '—'}”`
 
-    // Sem autor: quem escolheu foi a regra (README, 10.1).
+    // Sem autor: quem escolheu foi a regra (especificação, 10.1).
     case 'AutoAssignedByCategory':
       return entry.newValueName
         ? `${entry.newValueName} definido automaticamente como responsável, pelo rodízio da categoria`

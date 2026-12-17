@@ -33,7 +33,7 @@ const template =
   'ANT-1;VPN não conecta;Erro de certificado desde a manhã;ana@empresa.com;Ana Souza;VPN;Alta;Resolvido;tecnico@empresa.com;30/09/2026 09:15;30/09/2026 11:40;\n'
 
 /**
- * Importação de chamados de outra ferramenta (README, seção 13.14). Só gestor.
+ * Importação de chamados de outra ferramenta (especificação, seção 13.14). Só gestor.
  *
  * Em dois passos de propósito: a conferência lê o arquivo inteiro e diz o que entraria, o
  * que seria pulado e por quê, sem gravar nada. Só depois aparece o botão que grava.

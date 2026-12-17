@@ -313,7 +313,7 @@ public static partial class EmailSignatureRenderer
 }
 
 /// <summary>
-/// Gerador de assinatura de e-mail (README, seções 13.19 e 13.20). A assinatura sai dos dados
+/// Gerador de assinatura de e-mail (especificação, seções 13.19 e 13.20). A assinatura sai dos dados
 /// da conta — nome, cargo e e-mail —, da correção que a equipe gravou para a pessoa, quando há,
 /// e do modelo que o administrador mantém. A pessoa não edita a própria: é isso que mantém as
 /// assinaturas iguais entre si. Nada é enviado por e-mail; quem a tem copia ou baixa.
@@ -443,7 +443,7 @@ public class EmailSignatureService(IOpsDeskDbContext db)
     }
 
     /// <summary>
-    /// A assinatura de qualquer pessoa, para a equipe gerar e corrigir (README, seção 13.20).
+    /// A assinatura de qualquer pessoa, para a equipe gerar e corrigir (especificação, seção 13.20).
     /// Com <paramref name="draft"/>, aplica a correção ainda não gravada, sem gravar.
     /// </summary>
     public async Task<PersonEmailSignatureResult> GetForAsync(

@@ -54,7 +54,7 @@ public class UpdateGeneralSettingsRequestValidator : AbstractValidator<UpdateGen
 }
 
 /// <summary>
-/// Configuração geral do sistema (README, seção 13.12): nome da organização e política de
+/// Configuração geral do sistema (especificação, seção 13.12): nome da organização e política de
 /// autocadastro.
 /// </summary>
 public class SystemSettingsService(IOpsDeskDbContext db, MicrosoftSignInSettings microsoft)

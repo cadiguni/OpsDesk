@@ -61,7 +61,7 @@ export function TicketCard({
   const response = describeDeadline(ticket.slaResponseDueAt, ticket.firstRespondedAt, 'respondido')
   const resolution = describeDeadline(ticket.slaResolutionDueAt, ticket.resolvedAt, 'resolvido')
 
-  // Chamado encerrado sai dos indicadores de SLA (README, seção 8): mostrar "vencido"
+  // Chamado encerrado sai dos indicadores de SLA (especificação, seção 8): mostrar "vencido"
   // num chamado cancelado seria cobrança de um prazo que ninguém deve mais perseguir. O
   // importado também: o prazo do OpsDesk não existia quando ele foi atendido.
   const tracksSla =
@@ -137,7 +137,7 @@ export function TicketCard({
           )}
 
           {/* Responsável de férias: a equipe passa o chamado a quem está trabalhando
-              (README, 10.1). Só a equipe recebe a data. */}
+              (especificação, 10.1). Só a equipe recebe a data. */}
           {ticket.assignedTechnicianAbsentUntil && (
             <span className="text-sla-due-soon flex items-center gap-1 font-medium">
               <CalendarOff aria-hidden className="size-3.5" />

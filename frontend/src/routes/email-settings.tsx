@@ -21,7 +21,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 const EXPIRY_WARNING_DAYS = 30
 
 /**
- * Configuração do envio de e-mail (README, seção 18, versão 1.2). Só gestor.
+ * Configuração do envio de e-mail (roadmap, versão 1.2). Só gestor.
  *
  * O client secret é só de escrita: a API nunca o devolve, e a tela nunca o mostra. Salvar
  * sem digitar um secret novo mantém o atual.

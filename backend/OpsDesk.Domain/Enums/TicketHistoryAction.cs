@@ -26,7 +26,7 @@ public enum TicketHistoryAction
     CategoryClassified,
 
     /// <summary>
-    /// A categoria foi escolhida pelos chamados parecidos já encerrados (README, seção 7.3),
+    /// A categoria foi escolhida pelos chamados parecidos já encerrados (especificação, seção 7.3),
     /// porque nenhuma palavra-chave decidiu. Sem autor, e com o código do chamado mais
     /// parecido em <c>NewValue</c> — por isso só a equipe vê este evento: o código é de um
     /// chamado de outra pessoa.
@@ -42,7 +42,7 @@ public enum TicketHistoryAction
     TagRemoved,
 
     /// <summary>
-    /// Responsável escolhido pela atribuição automática na abertura (README, seção 10.1),
+    /// Responsável escolhido pela atribuição automática na abertura (especificação, seção 10.1),
     /// sem autor e com o identificador do responsável em <c>NewValue</c>, como em
     /// <see cref="TechnicianAssigned"/>. Um evento por motivo.
     /// </summary>

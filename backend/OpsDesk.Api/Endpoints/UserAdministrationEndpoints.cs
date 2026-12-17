@@ -8,7 +8,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Api.Endpoints;
 
 /// <summary>
-/// Administração de usuários (README, seção 13.9). Só administrador.
+/// Administração de usuários (especificação, seção 13.9). Só administrador.
 ///
 /// Rota própria, e não mais parâmetros em <c>/api/users</c>: aquela é o catálogo de gente
 /// ativa para os seletores da equipe, com teto fixo de linhas; esta lista inativos,

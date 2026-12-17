@@ -33,7 +33,7 @@ public record CategorySuggestion(Guid CategoryId, string CategoryName, string? K
 }
 
 /// <summary>
-/// Classificação do chamado pelas palavras-chave das categorias (README, seção 7.1).
+/// Classificação do chamado pelas palavras-chave das categorias (especificação, seção 7.1).
 ///
 /// Deliberadamente simples e previsível: cada palavra-chave encontrada soma pontos para a
 /// sua categoria — três no título, um só na descrição —, e ganha a categoria com mais

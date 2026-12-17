@@ -44,7 +44,7 @@ const sortLabels: Record<TicketSort, string> = {
 /**
  * Listagem de chamados.
  *
- * Serve tanto a home do usuário (README, 13.3) quanto o painel do técnico (13.6): o que
+ * Serve tanto a home do usuário (especificação, 13.3) quanto o painel do técnico (13.6): o que
  * muda entre os dois é o conjunto de chamados, e isso quem decide é o filtro de
  * visibilidade no backend, não esta tela.
  *
@@ -83,7 +83,7 @@ export function TicketList() {
   const mine = params.get('mine') === 'true'
   const overdue = params.get('overdue') === 'true'
 
-  // Chamados de quem está de férias, para passar a quem está trabalhando (README, 10.1).
+  // Chamados de quem está de férias, para passar a quem está trabalhando (especificação, 10.1).
   // Da equipe, como a tag.
   const absentAssignee = isStaff && params.get('absentAssignee') === 'true'
 

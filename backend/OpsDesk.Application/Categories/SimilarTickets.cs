@@ -15,7 +15,7 @@ public static class Trigram
 public record SimilarTicket(Guid CategoryId, string CategoryName, string Code, float Similarity);
 
 /// <summary>
-/// A categoria pelos chamados parecidos (README, seção 7.3), para quando nenhuma
+/// A categoria pelos chamados parecidos (especificação, seção 7.3), para quando nenhuma
 /// palavra-chave decide.
 ///
 /// O critério é rígido de propósito, porque no e-mail a categoria é aplicada sem ninguém

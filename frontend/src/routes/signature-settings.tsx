@@ -12,7 +12,7 @@ import { usePreviewSignature, useSignatureSettings, useUpdateSignatureSettings }
 import { SignaturePreview } from '@/features/signature/signature-preview'
 import { errorMessage } from '@/lib/api'
 
-/** Gerador de assinatura de e-mail (README, seção 13.19): liga, desliga e mantém o modelo. Só administrador. */
+/** Gerador de assinatura de e-mail (especificação, seção 13.19): liga, desliga e mantém o modelo. Só administrador. */
 export function SignatureSettingsPage() {
   const { role } = useSession()
   const settings = useSignatureSettings(role === 'Manager')

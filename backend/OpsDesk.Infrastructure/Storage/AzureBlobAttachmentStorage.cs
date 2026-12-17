@@ -9,7 +9,7 @@ namespace OpsDesk.Infrastructure.Storage;
 
 /// <summary>
 /// Anexos no Azure Blob Storage — o que permite mais de uma réplica da API, porque todas
-/// leem e gravam no mesmo lugar (README, seção 18, "Infraestrutura").
+/// leem e gravam no mesmo lugar (roadmap, "Infraestrutura").
 ///
 /// Os bytes continuam passando pela API, como no disco: o filtro de visibilidade roda
 /// antes de o conteúdo ser aberto, e não existe link para o arquivo que funcione sem

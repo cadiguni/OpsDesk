@@ -6,7 +6,7 @@ using OpsDesk.Application.Common;
 namespace OpsDesk.Api.Endpoints;
 
 /// <summary>
-/// Administração de categorias (README, seção 13.10). Só gestor.
+/// Administração de categorias (especificação, seção 13.10). Só gestor.
 ///
 /// Separada de <c>/api/categories</c> pelo mesmo motivo da de usuários: aquela serve os
 /// seletores e devolve só as ativas, para qualquer pessoa autenticada; esta lista as

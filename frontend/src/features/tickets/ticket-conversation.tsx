@@ -47,7 +47,7 @@ export function TicketConversation({ ticket }: { ticket: TicketDetail }) {
   // aperta Ctrl+V depois de tirar um print.
   const editor = useRef<HTMLTextAreaElement>(null)
 
-  // O solicitante reabre respondendo (README, seção 5.9): em resolvido sempre, em fechado
+  // O solicitante reabre respondendo (especificação, seção 5.9): em resolvido sempre, em fechado
   // até o fim da janela. A equipe reabre pela ação de status, então para ela fechado é
   // fechado. O servidor decide de novo no envio — isto só evita oferecer o que ele recusa.
   const reopenable =

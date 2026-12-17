@@ -9,7 +9,7 @@ using OpsDesk.Domain.Tickets;
 namespace OpsDesk.Application.Tickets;
 
 /// <summary>
-/// Comentários do chamado (README, seção 11).
+/// Comentários do chamado (especificação, seção 11).
 ///
 /// Invariante 2 do CLAUDE.md: comentário com <c>IsInternal = true</c> nunca chega ao
 /// solicitante. Aqui isso é sustentado em dois pontos — na escrita, recusando que alguém
@@ -47,7 +47,7 @@ public class TicketCommentService(
 
         var now = clock.UtcNow;
 
-        // Resposta do solicitante a chamado resolvido ou fechado reabre o chamado (README,
+        // Resposta do solicitante a chamado resolvido ou fechado reabre o chamado (especificação,
         // seção 5.9). É o mesmo gesto da versão 2.0, em que responder o e-mail reabre: a
         // resposta é o motivo, e a reabertura vem junto, sem botão à parte. "Enviar e
         // fechar" é o oposto — confirmar a solução — e não reabre nada.
@@ -75,7 +75,7 @@ public class TicketCommentService(
         }
 
         // A equipe esperava pelo solicitante, e ele respondeu: o chamado volta para a fila
-        // de atendimento e o SLA de resolução retoma (README, seção 5.4). Vale igual pelo
+        // de atendimento e o SLA de resolução retoma (especificação, seção 5.4). Vale igual pelo
         // portal e por e-mail — sem isto, a resposta ficaria esperando alguém notar que o
         // status ainda diz "aguardando". Só resposta pública: nota interna não é do
         // solicitante.
@@ -123,7 +123,7 @@ public class TicketCommentService(
             return new AddCommentResult.AttachmentsInvalid();
         }
 
-        // Marco do SLA de resposta (README, seção 8.3): o primeiro comentário **público**
+        // Marco do SLA de resposta (especificação, seção 8.3): o primeiro comentário **público**
         // de técnico ou gestor. Comentário interno não conta — ele não chega ao solicitante,
         // e um SLA de resposta que se fecha com uma observação que o solicitante nunca vê
         // mediria a conversa da equipe consigo mesma.

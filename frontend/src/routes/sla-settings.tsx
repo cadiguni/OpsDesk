@@ -10,10 +10,10 @@ import { useSlaPolicies, useUpdateSlaPolicies } from '@/features/settings/querie
 import { SettingsTabs } from '@/features/settings/settings-tabs'
 import { errorMessage } from '@/lib/api'
 
-/** Um dia útil é o expediente inteiro, das 08:00 às 18:00 (README, seção 8.1). */
+/** Um dia útil é o expediente inteiro, das 08:00 às 18:00 (especificação, seção 8.1). */
 const HOURS_PER_DAY = 10
 
-/** Tabela de SLA editável (README, seção 8). Só administrador. */
+/** Tabela de SLA editável (especificação, seção 8). Só administrador. */
 export function SlaSettingsPage() {
   const { role } = useSession()
   const policies = useSlaPolicies(role === 'Manager')

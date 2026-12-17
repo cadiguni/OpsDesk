@@ -13,14 +13,14 @@ public class Category : IHasUpdatedAt
 
     /// <summary>
     /// Termos que classificam o chamado aberto por e-mail nesta categoria e geram a sugestão
-    /// na abertura pelo portal (README, seção 7.1). Como o administrador digitou; a
+    /// na abertura pelo portal (especificação, seção 7.1). Como o administrador digitou; a
     /// comparação ignora acento e maiúscula, e um <c>*</c> no fim casa o começo da palavra.
     /// </summary>
     public List<string> Keywords { get; set; } = [];
 
     /// <summary>
     /// Quem recebe, em rodízio, os chamados novos desta categoria quando a atribuição
-    /// automática está ligada (README, seção 10.1). Identificadores, como as palavras-chave
+    /// automática está ligada (especificação, seção 10.1). Identificadores, como as palavras-chave
     /// são texto: quem saiu da equipe ou foi desativado é ignorado na hora de escolher.
     /// </summary>
     public List<Guid> AssigneeIds { get; set; } = [];

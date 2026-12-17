@@ -32,7 +32,7 @@ public class UserAdministrationService(
     ILogger<UserAdministrationService> logger)
 {
     /// <summary>
-    /// Cadastra uma pessoa (README, seção 13.9). Com e-mail disponível, ela recebe um
+    /// Cadastra uma pessoa (especificação, seção 13.9). Com e-mail disponível, ela recebe um
     /// convite para definir a senha; sem, o administrador recebe uma senha provisória.
     /// </summary>
     public async Task<ChangeUserResult> CreateAsync(

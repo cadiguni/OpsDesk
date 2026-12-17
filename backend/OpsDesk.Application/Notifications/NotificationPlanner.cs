@@ -42,7 +42,7 @@ public record EmailChannel(string? PortalUrl, bool RepliesAreRead = false);
 public record PlannedNotifications(IReadOnlyList<Notification> InApp, IReadOnlyList<OutboundEmail> Emails);
 
 /// <summary>
-/// Quem é avisado de quê (README, seção 18, versão 1.2). Função pura: recebe o que mudou
+/// Quem é avisado de quê (roadmap, versão 1.2). Função pura: recebe o que mudou
 /// e devolve as linhas a gravar, sem tocar em banco — é aqui que as regras moram, e é
 /// aqui que os testes as prendem.
 ///
@@ -215,7 +215,7 @@ public static class NotificationPlanner
         }
 
         // Nunca nota interna, venha de quem vier — nem para solicitante que seja da equipe.
-        // A regra do README é sobre o canal, não sobre a pessoa: caixa de e-mail é
+        // A regra da especificação é sobre o canal, não sobre a pessoa: caixa de e-mail é
         // encaminhada, impressa e lida no celular de outra pessoa.
         var replies = change.Comments
             .Where(c => !c.IsInternal && c.AuthorId != requester.Id)

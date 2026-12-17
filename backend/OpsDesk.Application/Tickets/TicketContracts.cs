@@ -4,7 +4,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Application.Tickets;
 
 /// <summary>
-/// Abertura de chamado (README, seção 9).
+/// Abertura de chamado (especificação, seção 9).
 ///
 /// Só o que o solicitante informa. Código, status inicial, datas, prazo de SLA e origem
 /// são automáticos — e prioridade **não** é inferida do texto: a triagem é da equipe.
@@ -45,19 +45,19 @@ public record TicketListItem(
     TicketSource Source)
 {
     /// <summary>
-    /// Só para a equipe (README, seção 7.2). Para o solicitante, sempre vazia: o serviço nem
+    /// Só para a equipe (especificação, seção 7.2). Para o solicitante, sempre vazia: o serviço nem
     /// consulta.
     /// </summary>
     public IReadOnlyList<Tags.TagItem> Tags { get; init; } = [];
 
     /// <summary>
-    /// O responsável está ausente até este instante (README, seção 10.1), para a equipe
+    /// O responsável está ausente até este instante (especificação, seção 10.1), para a equipe
     /// passar o chamado a quem está trabalhando. Só para a equipe; nulo fora da ausência.
     /// </summary>
     public DateTimeOffset? AssignedTechnicianAbsentUntil { get; init; }
 }
 
-/// <summary>Chamado completo, para a tela de detalhe (README, seção 13.5).</summary>
+/// <summary>Chamado completo, para a tela de detalhe (especificação, seção 13.5).</summary>
 public record TicketDetail(
     Guid Id,
     string Code,
@@ -127,7 +127,7 @@ public record TicketFilter(
     public string? Tag { get; init; }
 
     /// <summary>
-    /// Só os chamados cujo responsável está ausente (README, seção 10.1): a fila a passar
+    /// Só os chamados cujo responsável está ausente (especificação, seção 10.1): a fila a passar
     /// para outra pessoa. Como a tag, vale só para a equipe.
     /// </summary>
     public bool? AbsentAssignee { get; init; }

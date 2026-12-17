@@ -11,7 +11,7 @@ namespace OpsDesk.Infrastructure.Email;
 ///
 /// O aplicativo precisa da permissão <c>Mail.Send</c> de aplicativo, restrita à caixa de
 /// suporte por política de acesso do Exchange. Sem a restrição, a permissão vale para toda
-/// caixa do tenant — ver README, seção 18.
+/// caixa do tenant — ver o roadmap (docs/roadmap.md).
 /// </summary>
 public class GraphEmailSender(HttpClient http, GraphTokenProvider tokens) : IEmailSender
 {

@@ -5,7 +5,7 @@ import { api } from '@/lib/api'
 import { formatDate, nextDay, startOfDayInSaoPaulo, todayInSaoPaulo } from '@/lib/format'
 
 /**
- * Ausência da equipe (README, seção 10.1).
+ * Ausência da equipe (especificação, seção 10.1).
  *
  * A pessoa escolhe o **último dia** fora, que é como se pensa "de férias até o dia 15". A
  * API guarda o instante da volta, exclusivo: a meia-noite de São Paulo do dia seguinte.

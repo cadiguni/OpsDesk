@@ -11,7 +11,7 @@ import { errorMessage } from '@/lib/api'
 type CopyState = 'idle' | 'copied' | 'failed'
 
 /**
- * Assinatura de e-mail montada com os dados da própria conta (README, seção 13.19). Não há
+ * Assinatura de e-mail montada com os dados da própria conta (especificação, seção 13.19). Não há
  * campo para preencher: nome e cargo vêm do cadastro, e o modelo é do administrador. Nada é
  * enviado por e-mail — a pessoa copia ou baixa.
  */

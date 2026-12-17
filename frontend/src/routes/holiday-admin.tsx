@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' })
 
 /**
- * Feriados do expediente (README, seção 13.11). Só gestor.
+ * Feriados do expediente (especificação, seção 13.11). Só gestor.
  *
  * Os nacionais vêm do sistema e se renovam sozinhos; aqui o gestor desliga um deles, se a
  * empresa trabalha no dia, e cadastra os que a tabela nacional não tem.

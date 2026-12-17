@@ -16,7 +16,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Tests.Integration;
 
 /// <summary>
-/// Classificação automática da categoria (README, seção 7.1): aplicada ao chamado aberto por
+/// Classificação automática da categoria (especificação, seção 7.1): aplicada ao chamado aberto por
 /// e-mail, sugerida na abertura pelo portal, e medida pela reclassificação da equipe.
 ///
 /// O seed traz palavras-chave de partida, e os testes usam as dele: "impressora*" em

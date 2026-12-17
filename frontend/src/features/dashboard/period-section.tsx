@@ -12,7 +12,7 @@ const presets = [7, 30, 90] as const
 const percent = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
 /**
- * "Como fomos no período?" (README, seção 13.7): volume, cumprimento de SLA e reabertura,
+ * "Como fomos no período?" (especificação, seção 13.7): volume, cumprimento de SLA e reabertura,
  * comparados com o período anterior de mesmo tamanho.
  *
  * Números, e não gráfico: cada indicador é um valor só, e a pergunta é "subiu ou desceu".

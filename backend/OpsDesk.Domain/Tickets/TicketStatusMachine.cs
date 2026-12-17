@@ -5,7 +5,7 @@ namespace OpsDesk.Domain.Tickets;
 /// <summary>
 /// Transições permitidas do chamado. Fonte de verdade única: nenhum serviço decide
 /// por conta própria se uma mudança de status é válida.
-/// O grafo está documentado no README, seção 5.8.
+/// O grafo está documentado no especificação, seção 5.8.
 /// </summary>
 public static class TicketStatusMachine
 {
@@ -45,7 +45,7 @@ public static class TicketStatusMachine
             TicketStatus.Closed,
             TicketStatus.InProgress
         ],
-        // Reabertura (README, seção 5.9). A aresta existe sempre; a janela de dias em que
+        // Reabertura (especificação, seção 5.9). A aresta existe sempre; a janela de dias em que
         // ela vale depende do relógio e da configuração, e quem a aplica é a camada de
         // aplicação — o grafo não sabe que horas são.
         [TicketStatus.Closed] =

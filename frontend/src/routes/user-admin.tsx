@@ -29,7 +29,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 /**
- * Administração de usuários (README, seção 13.9). Só administrador.
+ * Administração de usuários (especificação, seção 13.9). Só administrador.
  *
  * Os filtros vivem na URL, como na lista de chamados. As regras — não mexer na própria
  * conta, não tirar da equipe quem tem chamado em aberto — são do servidor; a tela só as

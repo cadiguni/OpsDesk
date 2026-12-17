@@ -37,7 +37,7 @@ public class Ticket : IHasUpdatedAt
 
     /// <summary>
     /// A categoria que a classificação automática escolheu na abertura, quando foi ela quem
-    /// escolheu (README, seção 7.1). Fica mesmo depois de a triagem reclassificar: a
+    /// escolheu (especificação, seção 7.1). Fica mesmo depois de a triagem reclassificar: a
     /// diferença entre esta e <see cref="CategoryId"/> é o que mede o acerto das
     /// palavras-chave.
     /// </summary>
@@ -48,7 +48,7 @@ public class Ticket : IHasUpdatedAt
 
     /// <summary>
     /// Quando quem decidiu <see cref="AutoCategoryId"/> foram os chamados parecidos, e não uma
-    /// palavra-chave: o código do mais parecido deles (README, seção 7.3).
+    /// palavra-chave: o código do mais parecido deles (especificação, seção 7.3).
     /// </summary>
     public string? AutoCategorySimilarTicketCode { get; set; }
 
