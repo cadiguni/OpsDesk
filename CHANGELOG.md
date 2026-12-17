@@ -2,6 +2,13 @@
 
 Mudanças de cada versão do OpsDesk. A partir da 2.1.0, as entradas novas são geradas pelo release-please a partir dos commits (ver [docs/versionamento.md](docs/versionamento.md)); as anteriores foram resumidas do roadmap do README.
 
+## [2.8.0](https://github.com/cadiguni/OpsDesk/compare/v2.7.0...v2.8.0) (2026-12-17)
+
+
+### Novidades
+
+* add roadmap documentation detailing version releases, features, and decisions for OpsDesk ([#19](https://github.com/cadiguni/OpsDesk/issues/19)) ([e92ba90](https://github.com/cadiguni/OpsDesk/commit/e92ba90d7e6af1fb7803995a3612197f51c16f8d))
+
 ## [2.7.0](https://github.com/cadiguni/OpsDesk/compare/v2.6.0...v2.7.0) (2026-12-10)
 
 
