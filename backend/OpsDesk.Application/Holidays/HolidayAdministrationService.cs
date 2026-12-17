@@ -43,14 +43,14 @@ public abstract record HolidayChangeResult
 }
 
 /// <summary>
-/// Feriados do expediente, pelo gestor (README, seção 13.11).
+/// Feriados do expediente, pelo gestor (especificação, seção 13.11).
 ///
 /// Os nacionais vêm do sistema e se renovam sozinhos; o gestor pode desligar um deles — a
 /// empresa trabalha naquele dia — e cadastrar os que nenhuma tabela nacional tem:
 /// municipais, estaduais, recesso de fim de ano.
 ///
 /// Mudar feriado não recalcula prazo de chamado já aberto. O prazo é gravado na abertura
-/// (README, seção 8), e reescrevê-lo agora mudaria em silêncio o compromisso assumido com
+/// (especificação, seção 8), e reescrevê-lo agora mudaria em silêncio o compromisso assumido com
 /// quem abriu.
 /// </summary>
 public class HolidayAdministrationService(

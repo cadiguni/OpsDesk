@@ -30,7 +30,7 @@ import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 /**
- * Administração de categorias (README, seção 13.10). Só gestor.
+ * Administração de categorias (especificação, seção 13.10). Só gestor.
  *
  * Não há exclusão, só desativação: a categoria sai dos seletores e os chamados que já a
  * usam continuam como estão.

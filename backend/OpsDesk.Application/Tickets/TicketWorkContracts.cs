@@ -129,7 +129,7 @@ public abstract record AssignResult
 // ----- Classificação: prioridade e categoria -----
 
 /// <summary>
-/// Reclassificação do chamado (README, seção 6.1). É o trabalho da triagem.
+/// Reclassificação do chamado (especificação, seção 6.1). É o trabalho da triagem.
 ///
 /// Os dois campos são opcionais e independentes: mexer só na prioridade, só na categoria,
 /// ou nas duas. Nulo quer dizer "não mexa", e não "limpe" — chamado sem categoria ou sem

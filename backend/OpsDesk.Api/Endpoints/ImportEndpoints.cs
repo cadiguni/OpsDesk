@@ -4,7 +4,7 @@ using OpsDesk.Application.Import;
 
 namespace OpsDesk.Api.Endpoints;
 
-/// <summary>Importação de chamados de outra ferramenta (README, seção 13.14). Só gestor.</summary>
+/// <summary>Importação de chamados de outra ferramenta (especificação, seção 13.14). Só gestor.</summary>
 public static class ImportEndpoints
 {
     public static IEndpointRouteBuilder MapImportEndpoints(this IEndpointRouteBuilder routes)

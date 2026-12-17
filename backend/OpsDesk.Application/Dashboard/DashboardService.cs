@@ -9,7 +9,7 @@ namespace OpsDesk.Application.Dashboard;
 /// <summary>Contagem de chamados por um rótulo qualquer.</summary>
 public record CountByLabel(string Label, int Count);
 
-/// <summary>Indicadores da seção 13.7 do README.</summary>
+/// <summary>Indicadores da seção 13.7 da especificação.</summary>
 public record DashboardSummary(
     int Total,
     int Open,
@@ -52,7 +52,7 @@ public class DashboardService(IOpsDeskDbContext db, IClock clock)
 
         var countOf = byStatus.ToDictionary(x => x.Status, x => x.Count);
 
-        // Cancelado fica fora dos indicadores de SLA (README, 8.3), e por isso também sai
+        // Cancelado fica fora dos indicadores de SLA (especificação, 8.3), e por isso também sai
         // das duas contagens de vencidos abaixo.
         var overdueResponse = await visible.CountAsync(
             t => t.Status != TicketStatus.Cancelled

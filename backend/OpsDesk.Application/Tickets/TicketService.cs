@@ -36,7 +36,7 @@ public class TicketService(
     /// <param name="classification">
     /// A categoria que as palavras-chave escolheram, quando escolheram. Substitui
     /// <paramref name="categoryId"/>, que é a padrão da caixa, e fica registrada no chamado
-    /// e no histórico (README, seção 7.1).
+    /// e no histórico (especificação, seção 7.1).
     /// </param>
     /// <returns>O chamado, ou nulo quando falta política de SLA para a prioridade.</returns>
     public async Task<Ticket?> CreateFromEmailAsync(
@@ -79,7 +79,7 @@ public class TicketService(
         };
 
         // Depois da classificação, que já está na categoria do chamado: é dela que saem os
-        // responsáveis (README, seção 10.1).
+        // responsáveis (especificação, seção 10.1).
         await autoAssignment.AssignAsync(ticket, cancellationToken);
 
         db.Tickets.Add(ticket);
@@ -145,7 +145,7 @@ public class TicketService(
             Priority = request.Priority,
             RequesterId = requesterId,
 
-            // Automáticos, README seção 9. O status inicial é sempre Aberto, e a origem
+            // Automáticos, especificação, seção 9. O status inicial é sempre Aberto, e a origem
             // é sempre Portal na versão 1.
             Status = TicketStatus.Open,
             Source = TicketSource.Portal,
@@ -192,7 +192,7 @@ public class TicketService(
             .VisibleTo(viewer)
             .ApplyFilter(filter, clock.UtcNow);
 
-        // Tag é da equipe (README, seção 7.2): para o solicitante o filtro não existe.
+        // Tag é da equipe (especificação, seção 7.2): para o solicitante o filtro não existe.
         if (viewer.IsStaff && TagName.Normalize(filter.Tag) is { Length: > 0 } tag)
         {
             tickets = tickets.Where(t => t.Tags.Any(tt => tt.Tag.NormalizedName == tag));

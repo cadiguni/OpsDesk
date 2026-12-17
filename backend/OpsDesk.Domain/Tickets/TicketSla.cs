@@ -9,7 +9,7 @@ namespace OpsDesk.Domain.Tickets;
 /// outra ferramenta (CSV, Freshdesk, Freshservice) foi atendido quando o prazo do OpsDesk
 /// não existia: medi-lo encheria o dashboard de "vencidos" que ninguém poderia ter evitado,
 /// e dispararia alerta sobre chamado de anos atrás. Cancelado também fica fora, pela regra
-/// de sempre (README, seção 8.3) — essa é aplicada à parte, pelo status.
+/// de sempre (especificação, seção 8.3) — essa é aplicada à parte, pelo status.
 /// </summary>
 public static class TicketSla
 {

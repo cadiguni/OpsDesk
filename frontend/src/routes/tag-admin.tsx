@@ -15,7 +15,7 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { cn } from '@/lib/utils'
 
 /**
- * Catálogo de tags (README, seção 13.17). Só administrador.
+ * Catálogo de tags (especificação, seção 13.17). Só administrador.
  *
  * A equipe cria tag no próprio chamado, digitando; esta tela é para arrumar depois o que
  * sair duplicado ou torto. Renomear para o nome de outra tag é recusado — juntar duas é

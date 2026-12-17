@@ -9,7 +9,7 @@ using OpsDesk.Application.Sla;
 namespace OpsDesk.Api.Endpoints;
 
 /// <summary>
-/// Notificações no portal e configuração do envio de e-mail (README, seção 18, 1.2).
+/// Notificações no portal e configuração do envio de e-mail (roadmap, versão 1.2).
 ///
 /// As notificações são de quem está autenticado, e de mais ninguém: o filtro por dono está
 /// no serviço, não na rota. A configuração de e-mail é só de gestor.

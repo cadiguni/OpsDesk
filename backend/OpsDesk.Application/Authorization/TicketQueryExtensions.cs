@@ -69,7 +69,7 @@ public static class TicketQueryExtensions
 
     /// <summary>
     /// Histórico segue a visibilidade do chamado a que pertence — menos os eventos de tag,
-    /// que são da equipe como as próprias tags (README, seção 7.2). O nome da tag está no
+    /// que são da equipe como as próprias tags (especificação, seção 7.2). O nome da tag está no
     /// evento, e uma tag como "usuário recorrente" não pode chegar ao solicitante por aqui.
     /// </summary>
     public static IQueryable<TicketHistory> VisibleTo(

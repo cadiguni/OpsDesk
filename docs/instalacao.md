@@ -2,7 +2,7 @@
 
 Guia para subir o OpsDesk num servidor da empresa e mantê-lo: primeira instalação, certificado, atualização, backup e restauração, e o que muda com mais de uma réplica.
 
-Para **desenvolver**, o caminho é outro: o `docker-compose.yml` da raiz, descrito no [README](../README.md), seção 1. Os dois compose não se misturam. O de produção tem nome de projeto próprio (`opsdesk-prod`), e por isso volumes próprios.
+Para **desenvolver**, o caminho é outro: o `docker-compose.yml` da raiz, descrito no [README](../README.md), em "Como executar". Os dois compose não se misturam. O de produção tem nome de projeto próprio (`opsdesk-prod`), e por isso volumes próprios.
 
 ---
 

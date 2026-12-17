@@ -3,7 +3,7 @@ using OpsDesk.Domain.Common;
 namespace OpsDesk.Domain.Entities;
 
 /// <summary>
-/// Configuração geral do sistema, editada pelo gestor (README, seção 13.12). Linha única.
+/// Configuração geral do sistema, editada pelo gestor (especificação, seção 13.12). Linha única.
 /// </summary>
 public class SystemSettings : IHasUpdatedAt
 {
@@ -46,13 +46,13 @@ public class SystemSettings : IHasUpdatedAt
     public bool MicrosoftSignInEnabled { get; set; }
 
     /// <summary>
-    /// Atribuição automática na abertura (README, seção 10.1). Desligada por padrão: ligar
+    /// Atribuição automática na abertura (especificação, seção 10.1). Desligada por padrão: ligar
     /// muda o que acontece com todo chamado novo, e é decisão de quem administra.
     /// </summary>
     public bool AutoAssignmentEnabled { get; set; }
 
     /// <summary>
-    /// Gerador de assinatura de e-mail em "Minha assinatura" (README, seção 13.19). Desligado
+    /// Gerador de assinatura de e-mail em "Minha assinatura" (especificação, seção 13.19). Desligado
     /// por padrão: a assinatura leva o nome da organização, e quem decide oferecê-la é o
     /// administrador.
     /// </summary>

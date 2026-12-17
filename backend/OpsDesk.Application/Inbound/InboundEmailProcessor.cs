@@ -180,7 +180,7 @@ public partial class InboundEmailProcessor(
             ? configured
             : await FallbackCategoryAsync(cancellationToken);
 
-        // README, seção 7.1: as palavras-chave das categorias escolhem por cima da categoria
+        // especificação, seção 7.1: as palavras-chave das categorias escolhem por cima da categoria
         // padrão da caixa, que fica para quando nada bate. Só a categoria: a prioridade
         // continua a padrão da caixa, e a triagem é da equipe.
         var classification = await classifier.ClassifyAsync(title, body, cancellationToken);

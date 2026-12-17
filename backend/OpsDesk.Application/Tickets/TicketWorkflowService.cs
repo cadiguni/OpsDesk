@@ -118,7 +118,7 @@ public class TicketWorkflowService(
 
     /// <summary>
     /// Efeitos da transição sobre o relógio de SLA e sobre as datas do chamado.
-    /// Regras da seção 8.2 e 8.3 do README.
+    /// Regras da seção 8.2 e 8.3 da especificação.
     /// </summary>
     internal void ApplySlaEffects(Ticket ticket, TicketStatus from, TicketStatus to, DateTimeOffset now)
     {
@@ -186,7 +186,7 @@ public class TicketWorkflowService(
         if (!viewer.IsStaff)
         {
             // Prioridade definida pelo solicitante depois da abertura faria da fila uma
-            // negociação com quem abre o chamado. A triagem é da equipe (README, 4.1).
+            // negociação com quem abre o chamado. A triagem é da equipe (especificação, 4.1).
             return new ChangeClassificationResult.NotAllowed();
         }
 
@@ -281,7 +281,7 @@ public class TicketWorkflowService(
 
         // Atribuição mexe só no responsável, nunca no status.
         //
-        // A seção 10 do README diz que o status "poderá" mudar para "Em atendimento" ao
+        // A seção 10 da especificação diz que o status "poderá" mudar para "Em atendimento" ao
         // assumir. Optamos por não fazer isso implicitamente: a máquina de estados é a
         // única coisa que muda status no sistema, e uma ação que muda dois campos por
         // conta própria torna o histórico mais difícil de ler e a operação mais difícil de

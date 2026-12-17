@@ -6,7 +6,7 @@ using OpsDesk.Domain.Entities;
 namespace OpsDesk.Application.Tags;
 
 /// <summary>
-/// Tags no dia a dia da equipe (README, seção 7.2): pôr, tirar e o autocompletar.
+/// Tags no dia a dia da equipe (especificação, seção 7.2): pôr, tirar e o autocompletar.
 ///
 /// Só a equipe chega aqui — as rotas exigem a política de equipe —, e mesmo assim o chamado
 /// passa por <c>VisibleTo</c>, como toda leitura de chamado (invariante 1). O histórico de

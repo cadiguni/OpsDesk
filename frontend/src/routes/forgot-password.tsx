@@ -10,7 +10,7 @@ import { requestPasswordReset, usePublicOptions } from '@/features/auth/options'
 import { errorMessage } from '@/lib/api'
 
 /**
- * "Esqueci minha senha" (README, seção 13.13).
+ * "Esqueci minha senha" (especificação, seção 13.13).
  *
  * A confirmação é a mesma exista ou não a conta: a tela não pode servir para descobrir
  * quem trabalha na empresa.

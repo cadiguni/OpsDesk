@@ -112,7 +112,7 @@ public class TicketNotificationInterceptor(ICurrentUser currentUser, IClock cloc
 
     /// <summary>
     /// Chamados alterados e comentários novos, agrupados por chamado. Chamado recém-criado
-    /// fica de fora: abertura não é um dos eventos que avisam (README, seção 18).
+    /// fica de fora: abertura não é um dos eventos que avisam (roadmap).
     /// </summary>
     private static Dictionary<Guid, RawChange> Collect(DbContext context)
     {

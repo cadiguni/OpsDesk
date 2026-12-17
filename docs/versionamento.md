@@ -12,7 +12,7 @@ A regra olha para quem instala, porque é quem precisa saber se a atualização 
 | **MINOR** | funcionalidade nova, inclusive com migration que só acrescenta | nova tela, novo endpoint, coluna nova |
 | **PATCH** | correção, sem funcionalidade nova | filtro que respondia errado |
 
-Migration comum **não** é motivo de MAJOR: o `setup` do deploy já a aplica (README, "Primeira execução"). Ela só vira MAJOR quando o `setup` sozinho não basta.
+Migration comum **não** é motivo de MAJOR: o `setup` do deploy já a aplica ([roadmap](roadmap.md), "Primeira execução"). Ela só vira MAJOR quando o `setup` sozinho não basta.
 
 ## 2. Onde a versão mora
 
@@ -55,4 +55,4 @@ Um commit com o rodapé `Release-As: 3.0.0` faz o próximo PR de release usar es
 
 ## 5. Ponto de partida
 
-As versões 1.0 a 2.0 existem só como marcos do roadmap do README. A tag `v2.0.0` marca o commit que encerrou a 2.0 (implantação no Azure), e `v2.1.0` é a primeira release feita por este processo. O `bootstrap-sha` em `release-please-config.json` só vale até a primeira release existir; depois dela, o release-please parte sempre da última tag.
+As versões 1.0 a 2.0 existem só como marcos do [roadmap](roadmap.md). A tag `v2.0.0` marca o commit que encerrou a 2.0 (implantação no Azure), e `v2.1.0` é a primeira release feita por este processo. O `bootstrap-sha` em `release-please-config.json` só vale até a primeira release existir; depois dela, o release-please parte sempre da última tag.

@@ -4,7 +4,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Application.Sla;
 
 /// <summary>
-/// Quando um prazo de SLA merece alerta (README, seção 18, versão 1.2).
+/// Quando um prazo de SLA merece alerta (roadmap, versão 1.2).
 ///
 /// O aviso prévio é proporcional ao prazo: sai quando resta a fração configurada — 25% —
 /// do prazo da prioridade, em horas úteis. Crítico, com 4 horas de resolução, avisa com 1

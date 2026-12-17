@@ -12,7 +12,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Tests.Integration;
 
 /// <summary>
-/// Tags livres (README, seções 7.2 e 13.17).
+/// Tags livres (especificação, seções 7.2 e 13.17).
 ///
 /// O que mais importa é o caso negativo: tag é da equipe, e nada dela — nem o nome, nem o
 /// evento no histórico, nem o filtro — chega ao solicitante.

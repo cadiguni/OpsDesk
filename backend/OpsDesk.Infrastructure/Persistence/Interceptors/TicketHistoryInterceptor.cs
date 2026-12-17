@@ -15,7 +15,7 @@ namespace OpsDesk.Infrastructure.Persistence.Interceptors;
 ///
 /// O histórico não é responsabilidade dos serviços de propósito: auditoria que depende
 /// de alguém lembrar de chamar o Add funciona até a primeira distração, e o requisito
-/// do README é absoluto.
+/// da especificação é absoluto.
 ///
 /// O interceptor também recusa alteração e exclusão de histórico: append-only não é
 /// convenção, é invariante.
@@ -82,7 +82,7 @@ public class TicketHistoryInterceptor(ICurrentUser currentUser, IClock clock) : 
                     }
 
                     // Depois da classificação, porque é da categoria que a atribuição parte.
-                    // Sem autor, como ela: quem escolheu foi a regra (README, seção 10.1).
+                    // Sem autor, como ela: quem escolheu foi a regra (especificação, seção 10.1).
                     if (entry.Entity.AutoAssignment is { } basis && entry.Entity.AssignedTechnicianId is { } assignee)
                     {
                         entries.Add(Entry(entry.Entity.Id,
@@ -146,7 +146,7 @@ public class TicketHistoryInterceptor(ICurrentUser currentUser, IClock clock) : 
 
         if (Changed(entry, t => t.Status, out var previousStatus, out var newStatus))
         {
-            // Resolvido, fechado, cancelado e reaberto ganham ação própria porque o README
+            // Resolvido, fechado, cancelado e reaberto ganham ação própria porque a especificação
             // lista esses eventos separadamente. Um registro por mudança, nunca dois.
             var action = newStatus switch
             {

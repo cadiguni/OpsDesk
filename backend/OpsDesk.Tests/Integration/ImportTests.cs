@@ -17,7 +17,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Tests.Integration;
 
 /// <summary>
-/// Importação de chamados de outra ferramenta (README, seção 13.14): conferência que não
+/// Importação de chamados de outra ferramenta (especificação, seção 13.14): conferência que não
 /// grava, importação que não duplica, solicitante novo sem senha e chamado importado fora
 /// dos indicadores de SLA.
 /// </summary>

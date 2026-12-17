@@ -7,7 +7,7 @@ using OpsDesk.Application.Tags;
 namespace OpsDesk.Api.Endpoints;
 
 /// <summary>
-/// Tags (README, seções 7.2 e 13.17). Todas exigem a política de equipe: o solicitante não
+/// Tags (especificação, seções 7.2 e 13.17). Todas exigem a política de equipe: o solicitante não
 /// lê nem põe tag, e chamado de outro perfil responde 403 antes de qualquer consulta.
 /// </summary>
 public static class TagEndpoints

@@ -13,7 +13,7 @@ import { useSession } from '@/features/auth/session-context'
 import { registerSchema, type RegisterFields } from '@/features/auth/schemas'
 import { errorMessage } from '@/lib/api'
 
-/** Tela de cadastro (README, seção 13.2). Todo cadastro pelo portal nasce como usuário. */
+/** Tela de cadastro (especificação, seção 13.2). Todo cadastro pelo portal nasce como usuário. */
 export function Register() {
   const { signUp } = useSession()
   const options = usePublicOptions()

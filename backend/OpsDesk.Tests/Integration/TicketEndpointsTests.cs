@@ -488,7 +488,7 @@ public class TicketEndpointsTests(PostgresFixture fixture) : TicketTestBase(fixt
     [Fact]
     public async Task Filtro_de_vencidos_ignora_chamado_cancelado()
     {
-        // README, seção 8.3: chamado cancelado fica fora dos indicadores de SLA. Sem esta
+        // especificação, seção 8.3: chamado cancelado fica fora dos indicadores de SLA. Sem esta
         // exclusão, o painel de vencidos passaria a contar chamado que ninguém vai atender.
         var world = await SetUpAsync();
 

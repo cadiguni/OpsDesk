@@ -2,7 +2,7 @@
 
 Especificação da abertura de chamados por e-mail e da caixa de SPAM. **Entregue na versão 2.0.** As seções 1 a 8 são a especificação, com as regras que valem. A seção 9 registra onde a implementação se afastou dela e por quê, e a seção 10 o que ficou para depois.
 
-Escopo funcional geral e regras de negócio: [README.md](../README.md). Decisões de stack: [arquitetura.md](arquitetura.md).
+Escopo funcional geral e regras de negócio: [especificacao.md](especificacao.md). Decisões de stack: [arquitetura.md](arquitetura.md).
 
 ---
 
@@ -30,7 +30,7 @@ Mensagem recebida
       └── mensagem legítima nova ───────────► cria chamado
 ```
 
-**Por que não usar um status "Spam" no próprio chamado:** spam não é um estágio do ciclo de vida de um chamado. Se virasse status, todo relatório, contador de SLA e listagem do sistema passaria a precisar de uma exceção para ignorá-lo, e a máquina de estados da seção 5 do README ganharia um ramo que não tem nada a ver com atendimento. Separando as duas entidades, spam nunca chega perto da base de chamados.
+**Por que não usar um status "Spam" no próprio chamado:** spam não é um estágio do ciclo de vida de um chamado. Se virasse status, todo relatório, contador de SLA e listagem do sistema passaria a precisar de uma exceção para ignorá-lo, e a máquina de estados da seção 5 da especificação ganharia um ramo que não tem nada a ver com atendimento. Separando as duas entidades, spam nunca chega perto da base de chamados.
 
 ---
 
@@ -144,11 +144,11 @@ A checagem por cabeçalho vem primeiro, por ser confiável; o assunto é o plano
 Neste caso:
 
 * o corpo da mensagem vira um comentário **público** no chamado, com autoria do solicitante;
-* se o chamado estava em "Aguardando usuário", ele volta para "Em atendimento" e o SLA é retomado conforme a seção 8.2 do README;
+* se o chamado estava em "Aguardando usuário", ele volta para "Em atendimento" e o SLA é retomado conforme a seção 8.2 da especificação;
 * se o chamado estava "Resolvido" ou "Fechado", ele é **reaberto** para "Em atendimento", mantendo o mesmo código e todo o histórico;
 * o evento é registrado no histórico do chamado.
 
-Reabertura por resposta de e-mail tem um limite, o mesmo da reabertura pelo portal (README, seção 5.9): mensagens que chegam depois da janela de reabertura — sete dias do fechamento, em `Tickets:ReopenWindowDays` — criam um chamado novo, referenciando o anterior no corpo. Sem esse corte, uma thread antiga ressuscita indefinidamente um chamado já encerrado.
+Reabertura por resposta de e-mail tem um limite, o mesmo da reabertura pelo portal (especificação, seção 5.9): mensagens que chegam depois da janela de reabertura — sete dias do fechamento, em `Tickets:ReopenWindowDays` — criam um chamado novo, referenciando o anterior no corpo. Sem esse corte, uma thread antiga ressuscita indefinidamente um chamado já encerrado.
 
 ### 4.5 Identificação do solicitante
 
@@ -188,7 +188,7 @@ Mensagem legítima que não é resposta vira chamado com:
 | `Title` | assunto da mensagem, truncado; assunto vazio vira "Chamado sem assunto" |
 | `Description` | corpo em texto puro, com HTML convertido e sanitizado |
 | `RequesterId` | usuário identificado ou criado na etapa 4.5 |
-| `CategoryId` | a categoria das palavras-chave encontradas no assunto e no começo do corpo (README, seção 7.1); sem palavra-chave que decida, `DefaultCategoryId` da conta, com "Outros" como padrão |
+| `CategoryId` | a categoria das palavras-chave encontradas no assunto e no começo do corpo (especificação, seção 7.1); sem palavra-chave que decida, `DefaultCategoryId` da conta, com "Outros" como padrão |
 | `Priority` | `DefaultPriority` da conta, com "Média" como padrão |
 | `Status` | Aberto |
 | `Source` | `Email` |
@@ -266,7 +266,7 @@ Mensagens em `Spam` são excluídas automaticamente após noventa dias. Mensagen
 
 Envio e recebimento são independentes: dá para receber chamados por e-mail com o envio desligado, e enviar avisos sem caixa monitorada. Os dois usam o mesmo aplicativo do Entra ID (seção 6.1); o envio foi antecipado em parte na 1.2 do roadmap.
 
-O canal de envio é o da 1.2 (README, seção 18): Microsoft Graph, configurado pelo administrador no portal, com fila de saída. O remetente é a caixa monitorada, para que a resposta do solicitante volte para ela e caia na etapa 4.4.
+O canal de envio é o da 1.2 ([roadmap](roadmap.md)): Microsoft Graph, configurado pelo administrador no portal, com fila de saída. O remetente é a caixa monitorada, para que a resposta do solicitante volte para ela e caia na etapa 4.4.
 
 Sem caixa monitorada ativa, o e-mail continua avisando que respostas a ele não são lidas. Com uma caixa ativa, o aviso dá lugar a "responda este e-mail", e o e-mail ganha:
 
@@ -380,7 +380,7 @@ Uma caixa só para enviar funciona: basta usá-la como remetente e incluí-la no
 
 ### 6.2 O mesmo aplicativo para o login com a conta Microsoft
 
-Opcional. Para o botão "Entrar com a conta Microsoft" (README, seção 13.1), no mesmo aplicativo:
+Opcional. Para o botão "Entrar com a conta Microsoft" (especificação, seção 13.1), no mesmo aplicativo:
 
 1. em **Autenticação**, adicionar a plataforma **Web** com o URI de redirecionamento que a tela **Configurações → Geral** mostra — `https://<endereço do portal>/api/auth/microsoft/callback`. Em desenvolvimento, `http://localhost:8080/api/auth/microsoft/callback`;
 2. em **Permissões de API**, as permissões **delegadas** `openid`, `profile` e `email` do Microsoft Graph, com consentimento do administrador para a organização — sem ele, cada pessoa veria uma tela de consentimento no primeiro acesso;
@@ -389,7 +389,7 @@ Opcional. Para o botão "Entrar com a conta Microsoft" (README, seção 13.1), n
 
 O envio de e-mail não precisa estar ligado: o login usa só tenant, client id e secret. O secret é o mesmo — quando vencer, param login, leitura e envio juntos.
 
-Comentários internos nunca são enviados por e-mail. Essa é a mesma regra da seção 15 do README, e vale aqui com a mesma força: a caixa de saída é apenas mais um lugar onde ela pode ser violada.
+Comentários internos nunca são enviados por e-mail. Essa é a mesma regra da seção 15 da especificação, e vale aqui com a mesma força: a caixa de saída é apenas mais um lugar onde ela pode ser violada.
 
 ---
 

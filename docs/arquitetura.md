@@ -1,6 +1,6 @@
 # Arquitetura — OpsDesk
 
-Este documento registra a stack, a estrutura do repositório e as decisões de arquitetura do OpsDesk, com as justificativas de cada uma. As regras de negócio e o escopo estão no [README.md](../README.md).
+Este documento registra a stack, a estrutura do repositório e as decisões de arquitetura do OpsDesk, com as justificativas de cada uma. As regras de negócio e o escopo estão na [especificação funcional](especificacao.md).
 
 ---
 
@@ -14,11 +14,11 @@ opsdesk/
 ├── frontend/            SPA React + Vite
 ├── e2e/                 testes de ponta a ponta (Playwright)
 ├── deploy/              compose de produção, Caddyfile, .env.example, backup e restauração
-├── docs/                documentação técnica
+├── docs/                especificação funcional, roadmap e documentação técnica
 ├── .github/workflows/   CI
 ├── docker-compose.yml   Postgres + API (+ SPA no perfil web), para desenvolver
 ├── dotnet-tools.json    dotnet-ef fixado por versão
-└── README.md            especificação funcional
+└── README.md            visão geral e como executar
 ```
 
 Não há microsserviços, broker de mensagens ou cache distribuído. O volume de um service desk interno não justifica, e cada peça adicional é uma peça a mais para operar. O trabalho em segundo plano — fila de e-mail, leitura da caixa, alertas de SLA, renovação de feriados, limpeza de anexos — roda em `BackgroundService` no próprio processo da API, com o estado no PostgreSQL. Cada tarefa tem um intervalo em configuração, e zero a desliga, para testes e para réplicas que não devem repeti-la (docs/instalacao.md, seção 8).
@@ -118,7 +118,7 @@ Todos os predicados decidem por `TicketViewer.IsStaff`, que é falso para qualqu
 
 `TicketHistory` é preenchido por um `SaveChangesInterceptor` que compara as entradas modificadas de `Ticket` e gera um registro por campo relevante alterado, com valor anterior, valor novo, autor e instante.
 
-**Por quê:** o requisito de auditoria do README é absoluto. Depender de cada serviço lembrar de chamar `historico.Add(...)` transforma auditoria em algo que funciona até a primeira distração.
+**Por quê:** o requisito de auditoria da especificação é absoluto. Depender de cada serviço lembrar de chamar `historico.Add(...)` transforma auditoria em algo que funciona até a primeira distração.
 
 O histórico é *append-only*: nunca é atualizado nem excluído por código de aplicação.
 
@@ -189,13 +189,13 @@ Essa interface existe por causa do sentido das dependências — os serviços mo
 
 ### 4.10 Atribuição não muda status
 
-Definir o responsável mexe só no responsável. A seção 10 do README diz que o status "poderá" mudar para "Em atendimento" ao assumir; optamos por não fazer isso implicitamente.
+Definir o responsável mexe só no responsável. A seção 10 da especificação diz que o status "poderá" mudar para "Em atendimento" ao assumir; optamos por não fazer isso implicitamente.
 
 **Por quê:** a máquina de estados é a única coisa no sistema que muda status, e uma ação que altera dois campos por conta própria torna o histórico mais difícil de ler — dois eventos aparecem sem que ninguém tenha pedido o segundo — e a operação mais difícil de prever. Assumir e iniciar atendimento são dois cliques, e cada um fica separado na trilha de auditoria.
 
 ### 4.11 Reabrir chamado limpa `ResolvedAt` e `ClosedAt`, e o SLA retoma de onde parou
 
-Quando um chamado volta de "Resolvido" ou "Fechado" para "Em atendimento", as datas de resolução e de fechamento são apagadas — depois que `SlaClock.ResumeAfterReopening` usou a de resolução para somar ao prazo o tempo útil em que o chamado ficou parado. As regras estão na seção 5.9 do README.
+Quando um chamado volta de "Resolvido" ou "Fechado" para "Em atendimento", as datas de resolução e de fechamento são apagadas — depois que `SlaClock.ResumeAfterReopening` usou a de resolução para somar ao prazo o tempo útil em que o chamado ficou parado. As regras estão na seção 5.9 da especificação.
 
 A janela de reabertura de chamado fechado depende do relógio e da configuração, e por isso mora em `ReopenPolicy`, na Application, e não no `TicketStatusMachine`: o grafo diz que a aresta existe, a política diz se ela ainda vale para aquele chamado.
 
@@ -319,9 +319,9 @@ No perfil `web` o nginx também repassa `/api` para a API, o que põe SPA e API 
 
 Produção tem compose próprio, em `deploy/`, descrito em [instalacao.md](instalacao.md): Caddy com HTTPS na borda, só ele publicando porta, a API confiando no `X-Forwarded-For` apenas da rede interna (`ForwardedHeaders:KnownNetworks`). No Azure, o App Service faz o papel do Caddy, e o nginx e a API rodam como contêineres da mesma Web App ([azure.md](azure.md)).
 
-Os cabeçalhos de segurança (CSP, HSTS e os demais) ficam no nginx do SPA, em `frontend/nginx/security-headers.conf`, e não na borda: o nginx é o único componente presente em toda forma de subir. A CSP aceita imagem de qualquer `https:` por causa da prévia da assinatura de e-mail (README, seção 13.19), cujo modelo traz foto e logotipo de outro domínio; o HTML do modelo só é exibido num iframe com `sandbox` vazio, e nenhuma outra tela monta HTML vindo de fora. A configuração do nginx é um template, e o endereço da API (`OPSDESK_API_UPSTREAM`) e o tratamento do `X-Forwarded-For` (`OPSDESK_EDGE_SETS_FORWARDED_FOR`) vêm de variável de ambiente.
+Os cabeçalhos de segurança (CSP, HSTS e os demais) ficam no nginx do SPA, em `frontend/nginx/security-headers.conf`, e não na borda: o nginx é o único componente presente em toda forma de subir. A CSP aceita imagem de qualquer `https:` por causa da prévia da assinatura de e-mail (especificação, seção 13.19), cujo modelo traz foto e logotipo de outro domínio; o HTML do modelo só é exibido num iframe com `sandbox` vazio, e nenhuma outra tela monta HTML vindo de fora. A configuração do nginx é um template, e o endereço da API (`OPSDESK_API_UPSTREAM`) e o tratamento do `X-Forwarded-For` (`OPSDESK_EDGE_SETS_FORWARDED_FOR`) vêm de variável de ambiente.
 
-O seed inicial cria as categorias da seção 7 do README (só em banco sem nenhuma: depois da instalação o catálogo é do administrador), as políticas de SLA da seção 8 e um usuário de cada perfil. Os **usuários** só entram em ambiente de desenvolvimento; os dados de referência valem em qualquer ambiente, e fora de `Development` sobem pelo comando `--seed` (decisão 4.17).
+O seed inicial cria as categorias da seção 7 da especificação (só em banco sem nenhuma: depois da instalação o catálogo é do administrador), as políticas de SLA da seção 8 e um usuário de cada perfil. Os **usuários** só entram em ambiente de desenvolvimento; os dados de referência valem em qualquer ambiente, e fora de `Development` sobem pelo comando `--seed` (decisão 4.17).
 
 ---
 

@@ -22,7 +22,7 @@ public class CategorySuggestionRequestValidator : AbstractValidator<CategorySugg
 
 /// <summary>
 /// A classificação da categoria contra o banco, em duas etapas: primeiro as palavras-chave
-/// (<see cref="CategoryClassifier"/>, README, seção 7.1), e, quando nenhuma decide, os
+/// (<see cref="CategoryClassifier"/>, especificação, seção 7.1), e, quando nenhuma decide, os
 /// chamados parecidos já encerrados (<see cref="SimilarTicketVote"/>, seção 7.3). Serve aos
 /// dois usos — a categoria aplicada ao chamado aberto por e-mail e a sugestão na abertura
 /// pelo portal.

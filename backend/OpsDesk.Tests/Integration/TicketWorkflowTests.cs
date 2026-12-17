@@ -502,7 +502,7 @@ public class TicketWorkflowTests(PostgresFixture fixture) : TicketTestBase(fixtu
         Assert.False(resumed.SlaPaused);
 
         // O prazo de resolução andou para frente, e o de resposta ficou onde estava —
-        // esperar o solicitante não é desculpa para não ter respondido (README, 8.2).
+        // esperar o solicitante não é desculpa para não ter respondido (especificação, 8.2).
         Assert.True(resumed.SlaResolutionDueAt > paused.SlaResolutionDueAt);
         Assert.Equal(paused.SlaResponseDueAt, resumed.SlaResponseDueAt);
         Assert.True(resumed.SlaPausedBusinessMinutes > 0);

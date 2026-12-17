@@ -18,7 +18,7 @@ public enum DemoSeedResult
 }
 
 /// <summary>
-/// Dados de demonstração (README, seção 18): pessoas e chamados em todos os estados que
+/// Dados de demonstração (roadmap): pessoas e chamados em todos os estados que
 /// valem a pena mostrar — novo, em atendimento, aguardando o solicitante, vencido, com
 /// anexo, resolvido, fechado e cancelado.
 ///

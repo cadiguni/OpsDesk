@@ -41,7 +41,7 @@ public abstract record DashboardPeriodResult
 }
 
 /// <summary>
-/// "Como fomos no período?" (README, seção 13.7): volume, cumprimento de SLA e reabertura,
+/// "Como fomos no período?" (especificação, seção 13.7): volume, cumprimento de SLA e reabertura,
 /// com o período anterior de mesmo tamanho para comparação.
 ///
 /// Complementa o <see cref="DashboardService"/>, que é a foto da fila agora. Tudo por
@@ -59,7 +59,7 @@ public abstract record DashboardPeriodResult
 /// sobre as resoluções do período. É o indicador de solução que não resolveu.</item>
 /// </list>
 ///
-/// Cancelado fica fora de tudo, como em todo indicador de SLA (README, seção 8.3).
+/// Cancelado fica fora de tudo, como em todo indicador de SLA (especificação, seção 8.3).
 /// </summary>
 public class DashboardPeriodService(IOpsDeskDbContext db, IClock clock)
 {

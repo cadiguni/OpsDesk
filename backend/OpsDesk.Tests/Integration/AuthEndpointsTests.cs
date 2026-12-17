@@ -40,7 +40,7 @@ public class AuthEndpointsTests(PostgresFixture fixture)
         Assert.False(string.IsNullOrWhiteSpace(body.AccessToken));
         Assert.Equal(registration.Email, body.User.Email);
 
-        // README, seção 13.2: cadastro pelo portal sempre nasce solicitante. Se isto
+        // especificação, seção 13.2: cadastro pelo portal sempre nasce solicitante. Se isto
         // mudar por acidente, alguém ganha painel técnico se cadastrando.
         Assert.Equal(UserRole.Requester, body.User.Role);
     }

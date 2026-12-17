@@ -15,7 +15,7 @@ namespace OpsDesk.Tests.Integration;
 
 /// <summary>
 /// Contas: política de autocadastro, cadastro e redefinição pelo gestor, "esqueci minha
-/// senha" e a trilha de auditoria de usuário (README, seções 13.9, 13.12 e 13.13).
+/// senha" e a trilha de auditoria de usuário (especificação, seções 13.9, 13.12 e 13.13).
 /// </summary>
 [Collection(PostgresCollection.Name)]
 public partial class AccountTests(PostgresFixture fixture) : TicketTestBase(fixture)

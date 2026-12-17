@@ -62,13 +62,13 @@ export type CategoryOption = {
   isActive: boolean
 }
 
-/** A categoria que as palavras-chave apontam para o que já foi escrito (README, seção 7.1). */
+/** A categoria que as palavras-chave apontam para o que já foi escrito (especificação, seção 7.1). */
 export type CategorySuggestion = {
   categoryId: string
   categoryName: string
   /** A palavra-chave que decidiu, como o administrador a escreveu. Nula pelos parecidos. */
   keyword: string | null
-  /** O que decidiu: uma palavra-chave (README, 7.1) ou os chamados parecidos encerrados (7.3). */
+  /** O que decidiu: uma palavra-chave (especificação, 7.1) ou os chamados parecidos encerrados (7.3). */
   basis: 'Keyword' | 'SimilarTickets'
 }
 
@@ -156,7 +156,7 @@ export type StaffOption = {
   id: string
   name: string
   role: UserRole
-  /** Ausente até este instante, exclusivo (README, 10.1); nulo para quem está trabalhando. */
+  /** Ausente até este instante, exclusivo (especificação, 10.1); nulo para quem está trabalhando. */
   absentUntil: string | null
 }
 

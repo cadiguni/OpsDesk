@@ -14,7 +14,7 @@ import type { CountByLabel } from '@/features/tickets/types'
 import { errorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
-/** Dashboard do gestor (README, seção 13.7). */
+/** Dashboard do gestor (especificação, seção 13.7). */
 export function Dashboard() {
   const dashboard = useDashboard()
 

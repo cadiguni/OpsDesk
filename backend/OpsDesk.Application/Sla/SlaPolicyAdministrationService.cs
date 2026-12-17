@@ -47,7 +47,7 @@ public class UpdateSlaPoliciesRequestValidator : AbstractValidator<UpdateSlaPoli
 }
 
 /// <summary>
-/// Tabela de SLA editável pelo administrador (README, seção 8).
+/// Tabela de SLA editável pelo administrador (especificação, seção 8).
 ///
 /// O prazo novo vale para o que for calculado dali em diante — chamado aberto depois, e a
 /// reclassificação de prioridade, que recalcula pela tabela vigente. Chamado em andamento

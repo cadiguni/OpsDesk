@@ -3,7 +3,7 @@ using OpsDesk.Domain.Common;
 namespace OpsDesk.Domain.Entities;
 
 /// <summary>
-/// Marca livre da equipe, várias por chamado (README, seção 7.2). Criada na hora por quem
+/// Marca livre da equipe, várias por chamado (especificação, seção 7.2). Criada na hora por quem
 /// atende; o administrador renomeia, mescla e exclui. Só a equipe a vê.
 /// </summary>
 public class Tag : IHasUpdatedAt

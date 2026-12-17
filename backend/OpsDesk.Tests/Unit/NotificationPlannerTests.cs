@@ -5,7 +5,7 @@ using OpsDesk.Domain.Enums;
 namespace OpsDesk.Tests.Unit;
 
 /// <summary>
-/// Quem é avisado de quê. As regras são do README, seção 18 (versão 1.2): o solicitante
+/// Quem é avisado de quê. As regras são do roadmap (versão 1.2): o solicitante
 /// recebe e-mail, o responsável recebe no portal, ninguém é avisado da própria ação — e a
 /// invariante 2 vale no canal novo: nota interna nunca vira e-mail.
 /// </summary>

@@ -3,7 +3,7 @@ using OpsDesk.Domain.Common;
 namespace OpsDesk.Domain.Entities;
 
 /// <summary>
-/// Correção da assinatura de e-mail de uma pessoa (README, seção 13.20), feita pela equipe
+/// Correção da assinatura de e-mail de uma pessoa (especificação, seção 13.20), feita pela equipe
 /// quando o cadastro ou a foto não dão a assinatura certa: o cargo que não está no catálogo, a
 /// foto com outro nome de arquivo, o texto fora da altura de uma foto feita diferente.
 ///

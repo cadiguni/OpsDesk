@@ -1,6 +1,6 @@
 namespace OpsDesk.Domain.Enums;
 
-/// <summary>Por que a atribuição automática escolheu o responsável (README, seção 10.1).</summary>
+/// <summary>Por que a atribuição automática escolheu o responsável (especificação, seção 10.1).</summary>
 public enum AutoAssignmentBasis
 {
     /// <summary>Um dos responsáveis da categoria do chamado.</summary>

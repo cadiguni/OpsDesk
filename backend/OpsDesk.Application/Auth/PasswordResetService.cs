@@ -51,7 +51,7 @@ public enum ResetPasswordResult
 
 /// <summary>
 /// Links de "definir senha", por e-mail: a redefinição de quem esqueceu a senha, e o
-/// convite de quem foi cadastrado pelo gestor (README, seção 13.13).
+/// convite de quem foi cadastrado pelo gestor (especificação, seção 13.13).
 ///
 /// Três cuidados:
 ///

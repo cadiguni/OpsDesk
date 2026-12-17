@@ -11,7 +11,7 @@ import { useGeneralSettings, useUpdateGeneralSettings } from '@/features/setting
 import { SettingsTabs } from '@/features/settings/settings-tabs'
 import { errorMessage } from '@/lib/api'
 
-/** Configurações gerais (README, seção 13.12): nome da organização, autocadastro e login Microsoft. Só gestor. */
+/** Configurações gerais (especificação, seção 13.12): nome da organização, autocadastro e login Microsoft. Só gestor. */
 export function GeneralSettingsPage() {
   const { role } = useSession()
   const settings = useGeneralSettings(role === 'Manager')

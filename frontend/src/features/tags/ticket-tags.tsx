@@ -10,7 +10,7 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { errorMessage } from '@/lib/api'
 
 /**
- * Tags do chamado (README, seção 7.2). Só a equipe monta este cartão: a API recusa o
+ * Tags do chamado (especificação, seção 7.2). Só a equipe monta este cartão: a API recusa o
  * solicitante, e o cartão nem tenta, para não trocar um 403 por mensagem de erro na tela.
  *
  * Tag nova nasce aqui mesmo, digitando. O autocompletar mostra as existentes, das mais

@@ -33,7 +33,7 @@ public class TicketTagConfiguration : IEntityTypeConfiguration<TicketTag>
             .OnDelete(DeleteBehavior.Cascade);
 
         // Excluir tag na administração tira a tag dos chamados; é uma operação de catálogo,
-        // feita em lote, e não um evento de cada chamado (README, seção 13.17).
+        // feita em lote, e não um evento de cada chamado (especificação, seção 13.17).
         builder.HasOne(tt => tt.Tag)
             .WithMany(t => t.Tickets)
             .HasForeignKey(tt => tt.TagId)

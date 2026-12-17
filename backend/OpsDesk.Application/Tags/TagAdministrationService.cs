@@ -7,7 +7,7 @@ using OpsDesk.Domain.Tickets;
 namespace OpsDesk.Application.Tags;
 
 /// <summary>
-/// Catálogo de tags pelo administrador (README, seção 13.17): renomear, mesclar e excluir.
+/// Catálogo de tags pelo administrador (especificação, seção 13.17): renomear, mesclar e excluir.
 /// Criar não está aqui — tag nasce quando alguém da equipe a põe num chamado.
 ///
 /// As três são operações de catálogo, e não eventos de chamado: não geram histórico em cada

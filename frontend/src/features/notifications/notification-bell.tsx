@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 /**
  * Sino com o contador de não lidas, para todo perfil: o responsável recebe os avisos do
  * atendimento e os alertas de SLA; o solicitante, os mesmos avisos que vão por e-mail —
- * que chegam aqui mesmo com o e-mail desligado ou parado no spam (README, seção 18).
+ * que chegam aqui mesmo com o e-mail desligado ou parado no spam (roadmap).
  */
 export function NotificationBell() {
   const unread = useUnreadCount(true)

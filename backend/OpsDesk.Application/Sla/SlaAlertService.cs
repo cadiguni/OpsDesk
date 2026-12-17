@@ -33,7 +33,7 @@ public class SlaAlertOptions
 ///
 /// Os prazos que não correm não alertam, pela mesma regra do indicador de vencidos:
 /// resposta já dada, chamado resolvido ou cancelado, e resolução pausada enquanto o
-/// chamado aguarda o solicitante (README, seção 8.2).
+/// chamado aguarda o solicitante (especificação, seção 8.2).
 /// </summary>
 public class SlaAlertService(
     IOpsDeskDbContext db, IBusinessCalendar calendar, IClock clock, IOptions<SlaAlertOptions> options)

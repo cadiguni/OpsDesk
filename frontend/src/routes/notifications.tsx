@@ -9,7 +9,7 @@ import { errorMessage } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-/** Notificações do usuário: avisos de chamado e alertas de SLA (README, seção 18, versão 1.2). */
+/** Notificações do usuário: avisos de chamado e alertas de SLA (roadmap, versão 1.2). */
 export function Notifications() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
