@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as ticketsApi from '@/features/tickets/api'
 import { api } from '@/lib/api'
@@ -19,7 +19,14 @@ beforeEach(() => {
 })
 
 describe('ausências da equipe', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('marca a própria ausência pelo último dia fora, mandando a volta à meia-noite de São Paulo', async () => {
+    // O campo não aceita dia passado (min = hoje): fixa o relógio antes do dia digitado.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-10T12:00:00-03:00'))
     const user = userEvent.setup()
     renderWithProviders(<StaffAbsence />, { route: '/ausencias' })
 
